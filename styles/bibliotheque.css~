@@ -1,0 +1,1059 @@
+/* ============================================================
+   bibliotheque.css — Fichier unifié et nettoyé
+   ============================================================ */
+
+/* ---------- Racine du module ---------- */
+.biblio-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 16px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg-view);
+  color: var(--fg-normal);
+}
+
+/* ============================================================
+   BARRE D'OUTILS
+   ============================================================ */
+.biblio-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--accent-panel);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.biblio-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.biblio-toolbar button:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.biblio-toolbar-icon {
+  width: 36px;
+  height: 36px;
+  display: block;
+  object-fit: contain;
+  filter: brightness(0) invert(1); /* Icône blanche */
+  pointer-events: none;
+}
+
+.biblio-toolbar button:hover .biblio-toolbar-icon {
+  filter: brightness(0); /* Icône noire au survol (fond accent) */
+}
+
+/* ============================================================
+   ZONE EN ATTENTE (Cartouche "À classer")
+   ============================================================ */
+.biblio-import-zone {
+  flex-shrink: 0;
+  border: 2px dashed var(--deco-focus);
+  border-radius: 10px;
+  background: var(--bg-window-alt);
+  padding: 12px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.biblio-import-zone.biblio-drop-hover {
+  background: color-mix(in srgb, var(--bg-window-alt) 80%, var(--accent) 20%);
+  border-color: var(--accent);
+}
+
+.biblio-import-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.biblio-import-header {
+  font-size: 12px;
+  color: var(--fg-normal);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.biblio-pending-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.biblio-pending-item {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  background: var(--bg-view);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.biblio-pending-item:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.biblio-pending-item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
+
+.biblio-pending-item.biblio-dragging {
+  opacity: 0.4;
+}
+
+/* ============================================================
+   GRILLE PRINCIPALE ET BOÎTES
+   ============================================================ */
+.biblio-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  align-content: start;
+  align-items: start; /* Empêche les boîtes de s'étirer en hauteur */
+}
+
+/* La boîte (catégorie) */
+.biblio-category {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-window-alt);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  padding: 12px;
+  transition: background 0.15s, border-color 0.15s;
+  min-width: 0;
+  /* PAS de max-height ni overflow: hidden ici. La limitation du
+     nombre de cartes visibles se fait côté JavaScript (6 cartes
+     max en mode fermé). Le CSS ne peut pas couper une grille
+     imbriquée de manière fiable dans tous les navigateurs. */
+}
+
+.biblio-category.biblio-drop-hover {
+  background: color-mix(in srgb, var(--bg-window-alt) 80%, var(--accent) 20%);
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+/* En-tête de la boîte */
+.biblio-category-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--deco-focus);
+  flex-shrink: 0;
+}
+
+.biblio-category-header .biblio-genre {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 14px;
+  color: var(--fg-normal);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.biblio-genre-editable {
+  cursor: text;
+  border-radius: 4px;
+  padding: 2px 4px !important;
+  margin-left: -4px !important;
+  transition: background 0.15s;
+}
+.biblio-genre-editable:hover {
+  background: var(--bg-window);
+}
+
+.biblio-genre-system {
+  color: var(--accent);
+}
+
+.biblio-count {
+  font-size: 12px;
+  color: var(--fg-inactive);
+  font-weight: normal;
+  text-transform: none;
+}
+
+.biblio-box-delete {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  color: var(--fg-negative);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.5;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+.biblio-category:hover .biblio-box-delete {
+  opacity: 1;
+}
+.biblio-box-delete:hover {
+  background: color-mix(in srgb, var(--fg-negative) 20%, transparent);
+  border-color: var(--fg-negative);
+}
+
+.biblio-box-expand {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  color: var(--fg-normal);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: opacity 0.15s, background 0.15s;
+}
+.biblio-box-expand:hover {
+  opacity: 1;
+  background: var(--bg-window-alt);
+}
+
+/* Conteneur des cartes à l'intérieur de la boîte */
+.biblio-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  justify-content: start;
+  align-content: start;
+  min-width: 0;
+}
+
+/* Message "Boîte vide" */
+.biblio-cat-empty {
+  font-size: 12px;
+  color: var(--fg-inactive);
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* Bouton "+ Nouvelle boîte" */
+.biblio-add-box-btn {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--bg-window-alt);
+  border: 2px dashed var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.biblio-add-box-btn:hover {
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-window-alt));
+}
+
+/* Rendre la boîte système plus distincte (optionnel) */
+.biblio-category-system {
+  background: color-mix(in srgb, var(--bg-window-alt) 92%, var(--accent) 8%);
+  border-color: color-mix(in srgb, var(--deco-focus) 70%, var(--accent) 30%);
+}
+
+/* ============================================================
+   CARTE (Image classée)
+   ============================================================ */
+.biblio-card {
+  position: relative;
+  background: var(--bg-view);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: grab;
+  transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+  min-width: 0;
+}
+
+.biblio-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.biblio-card.biblio-dragging {
+  opacity: 0.4;
+}
+
+.biblio-thumb {
+  aspect-ratio: 1 / 1;
+  background: var(--bg-button);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.biblio-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.biblio-meta {
+  padding: 4px 6px 6px;
+  min-width: 0;
+}
+
+.biblio-name {
+  font-size: 11px;
+  color: var(--fg-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  max-width: 100%;
+}
+
+/* ============================================================
+   BOUTONS D'ACTION SUR LES CARTES
+   ============================================================ */
+
+/* Bouton Supprimer (toujours en haut à droite) */
+.biblio-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: var(--bg-window-alt);
+  color: var(--fg-negative);
+  border: 1px solid var(--deco-focus);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+  z-index: 2;
+}
+.biblio-card:hover .biblio-delete,
+.biblio-pending-item:hover .biblio-delete {
+  opacity: 1;
+}
+.biblio-delete:hover {
+  background: var(--fg-negative);
+  color: #1e1e2e;
+  border-color: var(--fg-negative);
+}
+
+/* Bouton Planche (en haut à gauche) */
+.biblio-import-planche {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: rgba(250, 204, 21, 0.9);
+  border: 1px solid #E0B812;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+  z-index: 2;
+}
+.biblio-card:hover .biblio-import-planche,
+.biblio-pending-item:hover .biblio-import-planche {
+  opacity: 1;
+}
+.biblio-import-planche:hover {
+  background: rgba(224, 184, 18, 0.95);
+}
+.biblio-import-planche img {
+  width: 14px;
+  height: 14px;
+  display: block;
+  pointer-events: none;
+  object-fit: contain;
+  filter: brightness(0); /* Icône noire sur fond ambre */
+}
+
+/* Bouton Retouche (au milieu à gauche) */
+.biblio-retouche-btn {
+  position: absolute;
+  top: 30px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: rgba(208, 138, 160, 0.9);
+  border: 1px solid #B06880;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+  z-index: 2;
+}
+.biblio-card:hover .biblio-retouche-btn,
+.biblio-pending-item:hover .biblio-retouche-btn {
+  opacity: 1;
+}
+.biblio-retouche-btn:hover {
+  background: rgba(176, 104, 128, 0.95);
+}
+.biblio-retouche-btn img {
+  width: 14px;
+  height: 14px;
+  display: block;
+  pointer-events: none;
+  object-fit: contain;
+  filter: brightness(0); /* Icône noire sur fond rose */
+}
+
+/* Bouton Case (en bas à gauche) */
+.biblio-case-btn {
+  position: absolute;
+  top: 56px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: rgba(119, 149, 179, 0.9);
+  border: 1px solid #5e7a94;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+  z-index: 2;
+}
+.biblio-card:hover .biblio-case-btn,
+.biblio-pending-item:hover .biblio-case-btn {
+  opacity: 1;
+}
+.biblio-case-btn:hover {
+  background: #5e7a94;
+}
+.biblio-case-btn img {
+  width: 14px;
+  height: 14px;
+  display: block;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+/* ============================================================
+   MODALES (Aperçu, Webcam, Images libres)
+   ============================================================ */
+
+/* --- Modale d'aperçu --- */
+.biblio-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+}
+
+.biblio-modal {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+  background: var(--bg-window);
+  color: var(--fg-normal);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: default;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.biblio-modal img {
+  max-width: 100%;
+  max-height: calc(90vh - 60px);
+  display: block;
+  border-radius: 4px;
+}
+
+.biblio-modal-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  background: var(--bg-window-alt);
+  color: var(--fg-negative);
+  border: 1px solid var(--deco-focus);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.biblio-modal-close:hover {
+  background: var(--fg-negative);
+  color: #1e1e2e;
+  border-color: var(--fg-negative);
+}
+
+.biblio-modal-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.biblio-modal-name {
+  font-size: 13px;
+  color: var(--fg-normal);
+  text-align: center;
+}
+
+.biblio-modal-rename {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.biblio-modal-rename:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.biblio-modal-rename-input {
+  padding: 4px 8px;
+  font-size: 13px;
+  background: var(--bg-view);
+  color: var(--fg-normal);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  outline: none;
+  text-align: center;
+  min-width: 180px;
+  max-width: 400px;
+}
+
+/* Actions dans la modale d'aperçu */
+.biblio-modal-actions {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+  z-index: 10;
+}
+.biblio-modal-actions:hover {
+  opacity: 1;
+}
+.biblio-modal-actions .biblio-import-planche,
+.biblio-modal-actions .biblio-retouche-btn,
+.biblio-modal-actions .biblio-case-btn {
+  position: static !important;
+  opacity: 1 !important;
+  width: 28px;
+  height: 28px;
+}
+
+/* --- Modale Webcam --- */
+.biblio-webcam-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.biblio-webcam-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+  border-radius: 10px;
+  width: min(640px, 90vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.biblio-webcam-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--deco-focus);
+}
+.biblio-webcam-header h3 {
+  font-size: 15px;
+  color: var(--fg-normal);
+  margin: 0;
+}
+.biblio-webcam-close {
+  width: 28px;
+  height: 28px;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.biblio-webcam-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.biblio-webcam-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-view);
+}
+
+.biblio-webcam-preview {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.biblio-webcam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.biblio-webcam-video.mirror {
+  transform: scaleX(-1);
+}
+
+.biblio-webcam-controls {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--fg-normal);
+}
+
+.biblio-webcam-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.biblio-webcam-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--deco-focus);
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.biblio-webcam-footer button {
+  padding: 10px 20px;
+  font-size: 14px;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.biblio-webcam-footer button:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* --- Modale Images Libres --- */
+.biblio-free-images-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.biblio-free-images-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+  border-radius: 10px;
+  width: 80vw;
+  max-width: 900px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.biblio-free-images-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--deco-focus);
+}
+.biblio-free-images-header h3 {
+  font-size: 15px;
+  color: var(--fg-normal);
+  margin: 0;
+}
+.biblio-free-images-close {
+  width: 28px;
+  height: 28px;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.biblio-free-images-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.biblio-free-images-search {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--deco-focus);
+}
+.biblio-free-images-search input {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 14px;
+  background: var(--bg-view);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+}
+.biblio-free-images-search input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+.biblio-free-images-search button {
+  padding: 8px 20px;
+  font-size: 14px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-end);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.biblio-free-images-search button:hover {
+  filter: brightness(1.1);
+}
+
+.biblio-free-images-results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--bg-window);
+}
+.biblio-free-images-hint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-inactive);
+  font-style: italic;
+  padding: 40px;
+}
+
+.biblio-free-images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.biblio-free-images-item {
+  background: var(--bg-view);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.biblio-free-images-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  background: var(--bg-button);
+}
+.biblio-free-images-meta {
+  padding: 4px 6px;
+  font-size: 10px;
+  color: var(--fg-inactive);
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.biblio-free-images-add {
+  margin: 4px 6px 6px;
+  padding: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-end);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.biblio-free-images-add:hover {
+  filter: brightness(1.1);
+}
+
+/* ============================================================
+   Messages d'erreur inline (héritage)
+   ============================================================ */
+#space-bibliotheque p[style*="color:#888"],
+#space-bibliotheque p[style*="color: #888"] {
+  color: var(--fg-inactive) !important;
+}
+/* ============================================================
+   Bouton "Afficher les N autres" (dans les boîtes fermées)
+   ============================================================ */
+.biblio-show-more {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: transparent;
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.biblio-show-more:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* ============================================================
+   Clignotement doux du bouton "Importer des images" quand
+   l'Album est vide (invitation à l'action principale).
+   ============================================================ */
+
+@keyframes biblio-blink-green {
+  0%, 100% {
+    background: var(--bg-button-alt);
+    border-color: var(--deco-focus);
+    box-shadow: none;
+  }
+  50% {
+    /* Vert beaucoup plus doux : mélangé avec le fond sombre
+       pour ne pas trancher violemment. */
+    background: color-mix(in srgb, var(--bg-button-alt) 65%, #91DD64 35%);
+    border-color: color-mix(in srgb, var(--deco-focus) 50%, #91DD64 50%);
+    /* Halo réduit : portée de 8px au lieu de 14px, opacité 0.25
+       au lieu de 0.55. */
+    box-shadow: 0 0 8px rgba(145, 221, 100, 0.25);
+  }
+}
+
+/* On cible le bouton "Importer des images" (le premier, pas
+   "Prendre une photo"). Seul le conteneur du bouton clignote,
+   pas l'icône : celle-ci garde son filtre blanc défini par
+   la règle .biblio-toolbar-icon. */
+.biblio-toolbar button[data-action="import"].biblio-blink {
+  animation: biblio-blink-green 2.4s ease-in-out infinite;
+}
+
+/* ============================================================
+   Aperçu "volet" de la planche (après import d'image)
+   ============================================================ */
+
+.biblio-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  z-index: 2500;
+  transition: background 0.3s ease;
+  pointer-events: none;
+}
+
+.biblio-preview-backdrop.open {
+  background: rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+
+.biblio-preview-volet {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 90vw;
+  background: var(--bg-window);
+  border-right: 1px solid var(--deco-focus);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.biblio-preview-backdrop.open .biblio-preview-volet {
+  transform: translateX(0);
+}
+
+.biblio-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--deco-focus);
+  background: var(--bg-window-alt);
+  flex-shrink: 0;
+}
+
+.biblio-preview-header h3 {
+  font-size: 14px;
+  color: var(--fg-normal);
+  margin: 0;
+  font-weight: 600;
+}
+
+.biblio-preview-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.biblio-preview-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.biblio-preview-body {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-view);
+}
+
+.biblio-preview-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--deco-focus);
+  background: var(--bg-window-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.biblio-preview-info {
+  font-size: 11px;
+  color: var(--fg-inactive);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.biblio-preview-goto {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-end);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.biblio-preview-goto:hover {
+  filter: brightness(1.1);
+}

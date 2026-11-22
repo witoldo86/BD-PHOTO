@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BD PHOTOS</title>
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="styles/global.css">
+<link rel="stylesheet" href="styles/planche.css">
+<link rel="stylesheet" href="styles/bibliotheque.css">
+<link rel="stylesheet" href="styles/comp.css">
+<link rel="stylesheet" href="styles/retouche.css">
+</head>
+<body>
+
+  <!-- Écran d'accueil (affiché au démarrage) -->
+  <!-- Écran d'accueil (affiché au démarrage) -->
+  <!-- Écran d'accueil (affiché au démarrage) -->
+  <div id="welcome-screen">
+    <div id="welcome-title" class="app-logo-large">
+      <span class="logo-word">BD</span>
+      <span class="logo-word">PHOTO</span>
+    </div>
+    <div id="welcome-buttons" hidden>
+      <button id="btn-new-story" class="welcome-bubble" title="Nouvelle histoire">
+        <span class="welcome-bubble-text">✨ Nouvelle histoire</span>
+      </button>
+      <button id="btn-continue-story" class="welcome-bubble flipped" title="Continuer une histoire">
+        <span class="welcome-bubble-text">📂 Continuer une histoire</span>
+      </button>
+      <button id="btn-quick-start" class="welcome-bubble thought" title="Je sais. Allons-y !">
+        <span class="welcome-bubble-text">🚀 Je sais. Allons-y !</span>
+      </button>
+    </div>
+  </div>
+
+  <header id="app-header">
+    <div id="app-title-wrap">
+      <h1 class="app-logo">
+        <span class="logo-word">BD</span>
+        <span class="logo-word">PHOTO</span>
+      </h1>
+      <div id="app-meta-wrap">
+        <span id="app-project-name" title="Cliquez pour renommer"></span>
+        <span id="app-project-hint" class="project-name-hint" hidden></span>
+      </div>
+    </div>
+    <div id="app-actions">
+      <button id="btn-projects" title="Voir, renommer ou supprimer mes projets en cours">☰ Projets en cours</button>
+      <button id="btn-save-export" title="Exporter l'histoire dans un fichier .json">⬇ Exporter</button>
+      <button id="btn-save-import" title="Importer une histoire depuis un fichier .json">⬆ Importer</button>
+      <input type="file" id="input-project-file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main id="app-main">
+    <section id="space-planche" class="space active"></section>
+    <section id="space-comp" class="space"></section>
+    <section id="space-bibliotheque" class="space"></section>
+    <section id="space-retouche" class="space"></section>
+  </main>
+
+  <nav id="app-tabs">
+    <button class="tab-btn active" data-space="planche">
+      <img src="assets/icon-planche.svg" alt="">
+      Planche
+    </button>
+    <button class="tab-btn" data-space="comp" disabled>
+      <img src="assets/icon-case.svg" alt="">
+      Case
+    </button>
+    <button class="tab-btn" data-space="bibliotheque">
+      <img src="assets/icon-bibliotheque.svg" alt="">
+      Album
+    </button>
+    <button class="tab-btn" data-space="retouche">
+      <img src="assets/icon-retouche.svg" alt="">
+      Retouche
+    </button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/dexie@4.0.8/dist/dexie.min.js"></script>
+  <script type="module">
+    import { pipeline, env } from './libs/transformers/transformers.min.js';
+    window.__transformers = { pipeline, env };
+
+    // Mode local uniquement : aucune requête réseau pour le modèle.
+    env.allowRemoteModels = false;
+    env.allowLocalModels = true;
+    env.localModelPath = './models/';
+    env.useBrowserCache = true;
+
+    // Les fichiers WASM d'ONNX Runtime sont dans le même dossier
+    // que transformers.min.js (à vérifier en cas d'erreur).
+    env.backends.onnx.wasm.wasmPaths = '/libs/transformers/';
+    env.backends.onnx.wasm.numThreads = 1;
+  </script>
+  <script type="module" src="core/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3852 @@
+/* ============================================================
+   planche.css — version nettoyée
+   ============================================================ */
+
+/* ---------- Layout général ---------- */
+.planche-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 12px;
+}
+
+.planche-body {
+  display: grid;
+  grid-template-columns: var(--planche-col1, 189px) var(--planche-col2, 24px) var(--planche-col3, 1fr) var(--planche-col4, 200px);
+  grid-template-rows: 24px 1fr;
+  gap: 0;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #e8e8ec;
+  transition: grid-template-columns 0.25s ease-out;
+}
+
+.planche-corner {
+  grid-column: 2;
+  grid-row: 1;
+  background: #f0f0f3;
+  border-right: 1px solid #dcdce0;
+  border-bottom: 1px solid #dcdce0;
+}
+
+.planche-viewport {
+  grid-column: 3;
+  grid-row: 2;
+  overflow: auto;
+  background: #e8e8ec;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  padding: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 0;
+}
+
+.planche-page {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+  transform-origin: top left;
+  /* Empêche la sélection de texte pendant les drags de cases. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Barre d'outils verticale (gauche) ---------- */
+.planche-tools {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px;
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 10px;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
+  margin: 8px 6px 8px 8px;
+  width: 175px;
+  max-height: calc(100vh - 120px);
+  align-self: start;
+  justify-self: end;
+}
+
+.planche-tools button {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  line-height: 1;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Boutons de dessin flottants (dans le viewport, en haut à gauche, fixes au scroll) */
+.planche-shape-tools {
+  position: absolute;
+  top: 32px;
+  left: 196px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.planche-shape-tools button {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  line-height: 1;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.planche-shape-tools button:hover {
+  background: #e4e4e8;
+}
+.planche-shape-tools button.active {
+  background: #3b82f6;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.planche-shape-tools button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.planche-shape-tools button.lock-all-active {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.planche-shape-tools button.lock-all-active:hover {
+  background: #dc2626;
+}
+
+.planche-tools button:hover { background: #e4e4e8; }
+
+.planche-tools button.active {
+  background: #1e1e2e;
+  color: #ffffff;
+  border-color: #1e1e2e;
+}
+
+.planche-tools .toolbar-sep {
+  width: 24px;
+  height: 1px;
+  background: #dcdce0;
+  margin: 4px 0;
+}
+
+/* ---------- Barre de zoom (centrée, flottante) ---------- */
+.planche-zoombar {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 4px 8px;
+  background: #fa8072;
+  border: 1px solid #dcdce0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  opacity: 0.60;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.planche-zoombar:hover {
+  opacity: 1;
+}
+
+/* Barre d'outils (à droite de la zoombar) */
+.planche-toolbar-top {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 4px 8px;
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.planche-zoombar button {
+  padding: 4px 8px;
+  font-size: 13px;
+  background: #ffffff;
+  color: #1e1e2e;
+  border: 1px solid #d97a6b;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Label "zoom" au-dessus du slider */
+.zoom-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  position: relative;
+}
+
+.zoom-slider-label {
+  font-size: 10px;
+  font-weight: 900;
+  color: #1e1e2e;
+  text-align: center;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  line-height: 1;
+  pointer-events: none;
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+}
+.planche-toolbar-top button {
+  padding: 4px 8px;
+  font-size: 13px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.planche-zoombar button:hover { background: #e4e4e8; }
+
+.planche-zoombar .zoom-label {
+  font-size: 12px;
+  min-width: 40px;
+  text-align: center;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Slider personnalisé */
+.custom-slider {
+  position: relative;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.planche-zoombar .custom-slider {
+  width: 100px;
+}
+
+.custom-slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #dcdce0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.custom-slider-fill {
+  height: 100%;
+  background: #3b82f6;
+  border-radius: 2px;
+  width: 0%;
+  pointer-events: none;
+}
+
+.custom-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  border: 2px solid #3b82f6;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: box-shadow 0.1s;
+}
+
+.custom-slider:hover .custom-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* ---------- Règles ---------- */
+.planche-ruler-h {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  background: #f0f0f3;
+  border-bottom: 1px solid #dcdce0;
+  overflow: hidden;
+  height: 24px;
+}
+
+.planche-ruler-v {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  background: #f0f0f3;
+  border-right: 1px solid #dcdce0;
+  overflow: hidden;
+  width: 24px;
+}
+
+.ruler-tick {
+  position: absolute;
+  background: #888;
+}
+
+.ruler-tick.minor { width: 1px; height: 4px; }
+.ruler-tick.mid   { width: 1px; height: 6px; }
+.ruler-tick.major { width: 1px; height: 8px; }
+
+.planche-ruler-v .ruler-tick.mid { width: 6px; height: 1px; }
+
+.ruler-label {
+  position: absolute;
+  font-size: 9px;
+  color: #666;
+  user-select: none;
+  pointer-events: none;
+}
+
+.planche-ruler-h .ruler-tick { bottom: 0; }
+.planche-ruler-h .ruler-label { bottom: 10px; transform: translateX(-50%); }
+
+.planche-ruler-v .ruler-tick { right: 0; }
+.planche-ruler-v .ruler-label {
+  right: 10px;
+  top: 0;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: right center;
+}
+
+.ruler-cursor-h,
+.ruler-cursor-v {
+  position: absolute;
+  background: #3b82f6;
+  pointer-events: none;
+  z-index: 100;
+  display: none;
+}
+
+.ruler-cursor-h { top: 0; bottom: 0; width: 1px; }
+.ruler-cursor-v { left: 0; right: 0; height: 1px; }
+
+/* ---------- Marges de page ---------- */
+/* Bande extérieure grise (entre le bord de page et les pointillés) */
+.planche-margins-outer {
+  position: absolute;
+  background: #e0e0e0;
+  pointer-events: none;
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+/* Zone intérieure blanche (entre les pointillés), avec bordure pointillée */
+.planche-margins {
+  position: absolute;
+  background: #ffffff;
+  pointer-events: none;
+  border-style: dashed;
+  border-color: #888888;
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+/* ---------- Panneau de propriétés (droite) ---------- */
+.planche-props {
+  grid-column: 4;
+  grid-row: 2;
+  width: 200px;
+  justify-self: start;
+  background: #ffffff;
+  border-left: 1px solid #dcdce0;
+  padding: 12px;
+  overflow-y: auto;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.planche-props h3 {
+  font-size: 13px;
+  margin-bottom: 10px;
+  color: #4a4a55;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.planche-props h3.section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #ececef;
+}
+
+.planche-props h3.section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.planche-props .prop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Variante 2 colonnes : pour mettre 2 paires label+input côte à côte
+   (Taille L/H, Marges Ht/Bs et Gc/Dt). */
+.planche-props .prop-row.prop-row-2col {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  column-gap: 6px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.planche-props .prop-row.prop-row-2col label {
+  width: auto;
+  min-width: 12px;
+  text-align: right;
+}
+
+.planche-props .prop-row.prop-row-2col input {
+  width: 100%;
+  min-width: 0;
+}
+
+.planche-props .prop-row label {
+  font-size: 12px;
+  width: 20px;
+  color: #4a4a55;
+  flex-shrink: 0;
+}
+
+.planche-props .prop-row input {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 13px;
+  border: 1px solid #dcdce0;
+  border-radius: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.planche-props .prop-row select {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 13px;
+  border: 1px solid #dcdce0;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.planche-props .prop-row .unit {
+  font-size: 11px;
+  color: #888;
+  min-width: 22px;
+  text-align: right;
+}
+
+.planche-props .info {
+  font-size: 11px;
+  color: #888;
+  line-height: 1.4;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+.planche-props input[type="range"] {
+  cursor: pointer;
+  accent-color: #3b82f6;
+}
+
+/* ---------- Couche SVG des cases ---------- */
+.planche-svg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.planche-case-g {
+  pointer-events: auto;
+  cursor: move;
+}
+
+.planche-case-path {
+  fill: rgba(255, 255, 255, 0.0);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: filter 0.1s;
+}
+
+.planche-case-g:hover .planche-case-path {
+  filter: drop-shadow(0 0 2px rgba(59, 130, 246, 0.5));
+}
+
+.planche-case-g.selected .planche-case-path {
+  filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.8));
+}
+
+.planche-case-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+/* ---------- Poignées de redimensionnement ---------- */
+.planche-handle-svg {
+  fill: #FACC15;
+  stroke: #1e1e2e;
+  stroke-width: 2;
+  cursor: nwse-resize;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+}
+
+.planche-handle-svg[data-handle="n"]  { cursor: ns-resize; }
+.planche-handle-svg[data-handle="s"]  { cursor: ns-resize; }
+.planche-handle-svg[data-handle="w"]  { cursor: ew-resize; }
+.planche-handle-svg[data-handle="e"]  { cursor: ew-resize; }
+.planche-handle-svg[data-handle="nw"] { cursor: nwse-resize; }
+.planche-handle-svg[data-handle="ne"] { cursor: nesw-resize; }
+.planche-handle-svg[data-handle="sw"] { cursor: nesw-resize; }
+.planche-handle-svg[data-handle="se"] { cursor: nwse-resize; }
+
+/* ---------- Sommets (mode sculpture) ----------
+   Jaune d'accent + liseré noir : contraste maximal sur fond clair
+   comme sur fond d'image, et cohérent avec les autres points
+   d'action de l'app (boutons actifs, indicateur de drop). */
+.planche-vertex {
+  fill: #FACC15;
+  stroke: #1e1e2e;
+  stroke-width: 2;
+  cursor: grab;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+}
+
+.planche-vertex:hover {
+  fill: #E0B812;   /* jaune ambré, un peu plus foncé */
+}
+
+/* ---------- Point d'arrondi ---------- */
+.planche-radius-dot {
+  fill: #FACC15;
+  stroke: #1e1e2e;
+  stroke-width: 2;
+  cursor: ns-resize;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+}
+
+.planche-radius-dot:hover {
+  fill: #E0B812;
+}
+
+/* ---------- Curseur "+" d'ajout de point ---------- */
+.planche-add-point-cursor {
+  fill: rgba(59, 130, 246, 0.35);
+  stroke: #3b82f6;
+  stroke-width: 1.5;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+}
+
+.planche-add-point-plus {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Toast d'information ---------- */
+.planche-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 30, 46, 0.95);
+  color: #cdd6f4;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+  max-width: 500px;
+  text-align: center;
+  opacity: 1;
+  transition: opacity 0.4s;
+}
+
+.planche-toast.fade-out {
+  opacity: 0;
+}
+
+/* ============================================================
+   AJOUT : wrapper autour de la page (stabilise la grille)
+   ============================================================ */
+
+.planche-page-wrap {
+  position: relative;
+  flex-shrink: 0;
+  outline: 1px solid #000000;
+  outline-offset: 0;
+}
+
+/* --- Boîte de confirmation de suppression --- */
+.planche-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-confirm-box {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  max-width: 360px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.planche-confirm-box p {
+  font-size: 14px;
+  color: #1e1e2e;
+  margin: 0;
+}
+
+.planche-confirm-box label {
+  font-size: 12px;
+  color: #4a4a55;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.planche-confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.planche-confirm-actions button {
+  padding: 8px 16px;
+  font-size: 13px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.planche-confirm-actions button:hover { background: #e4e4e8; }
+
+.planche-confirm-actions button.danger {
+  background: #c0392b;
+  color: #ffffff;
+  border-color: #c0392b;
+}
+
+.planche-confirm-actions button.danger:hover {
+  background: #a93226;
+}
+
+/* ============================================================
+   Miniatures des pages (colonne de gauche)
+   ============================================================ */
+
+.planche-thumbnails {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  width: 100%;
+}
+
+.planche-thumbnails::-webkit-scrollbar {
+  width: 4px;
+}
+
+.planche-thumbnails::-webkit-scrollbar-thumb {
+  background: #dcdce0;
+  border-radius: 2px;
+}
+
+.planche-thumb {
+  position: relative;
+  width: 52px;
+  height: 74px;
+  background: #ffffff;
+  border: 2px solid #dcdce0;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+.planche-thumb:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+}
+
+.planche-thumb.active {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+.planche-thumb-preview {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* Le SVG contient son propre viewBox, il s'adapte tout seul.
+     On force object-fit pour respecter le ratio. */
+  object-fit: contain;
+}
+
+.planche-thumb-num {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(30, 30, 46, 0.85);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 2px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.planche-thumb.active .planche-thumb-num {
+  background: #3b82f6;
+}
+
+/* Séparateur vertical dans la zoombar */
+.toolbar-sep-vertical {
+  width: 1px;
+  height: 20px;
+  background: #dcdce0;
+  margin: 0 4px;
+}
+
+/* Bouton corbeille dans la zoombar */
+.planche-delete-btn {
+  font-size: 16px;
+  padding: 4px 8px;
+}
+
+/* Overlay d'édition d'un texte de page */
+.planche-page-text-edit-overlay {
+  font-family: system-ui, sans-serif;
+}
+
+/* ============================================================
+   Modal d'import d'image comme case
+   ============================================================ */
+/* ============================================================
+   Modal d'import d'image comme case
+   ============================================================ */
+.planche-image-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-image-modal {
+  background: #ffffff;
+  border-radius: 10px;
+  width: 80vw;
+  max-width: 900px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.planche-image-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ececef;
+}
+
+.planche-image-modal-header h3 {
+  font-size: 15px;
+  color: #1e1e2e;
+  margin: 0;
+}
+
+.planche-image-modal-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.planche-image-modal-close:hover {
+  background: #e4e4e8;
+}
+
+.planche-image-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.planche-image-modal-empty {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  font-style: italic;
+  padding: 40px;
+}
+
+.planche-image-modal-category {
+  margin-bottom: 16px;
+}
+
+.planche-image-modal-category h4 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #4a4a55;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #ececef;
+}
+
+.planche-image-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+.planche-image-modal-item {
+  background: #f8f8fa;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-image-modal-item:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+}
+
+.planche-image-modal-item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ============================================================
+   Prévisualisation de page (modal plein écran)
+   ============================================================ */
+
+.planche-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 4000;
+  display: flex;
+  flex-direction: column;
+}
+
+.planche-preview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(30, 30, 46, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.planche-preview-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.planche-preview-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-preview-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.planche-preview-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.planche-preview-btn-primary {
+  background: #3b82f6;
+  border-color: #2563eb;
+  padding: 0 16px;
+}
+
+.planche-preview-btn-primary:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+.planche-preview-page-label,
+.planche-preview-zoom-label {
+  min-width: 90px;
+  text-align: center;
+  font-size: 13px;
+  color: #cdd6f4;
+  user-select: none;
+}
+
+.planche-preview-zoom-label {
+  min-width: 60px;
+}
+
+.planche-preview-close {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-preview-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Zone scrollable contenant la page */
+.planche-preview-scroll {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  padding: 40px;
+  box-sizing: border-box;
+}
+
+.planche-preview-wrap {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+  margin: auto;
+}
+
+/* ============================================================
+   Fenêtre de choix du format d'export
+   ============================================================ */
+
+.planche-export-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-export-box {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  max-width: 400px;
+  width: 90vw;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.planche-export-box h3 {
+  font-size: 16px;
+  color: #1e1e2e;
+  margin: 0;
+}
+
+.planche-export-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.planche-export-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: #f8f8fa;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.planche-export-option:hover:not(:disabled) {
+  background: #eef0f5;
+  border-color: #3b82f6;
+}
+
+.planche-export-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.planche-export-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.planche-export-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.planche-export-label strong {
+  font-size: 14px;
+  color: #1e1e2e;
+}
+
+.planche-export-label small {
+  font-size: 11px;
+  color: #888;
+}
+
+.planche-export-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.planche-export-cancel {
+  padding: 8px 16px;
+  font-size: 13px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.planche-export-cancel:hover {
+  background: #e4e4e8;
+}
+
+/*/* ============================================================
+   Poignées en mode "étirement sans contenu"
+   (activé par un 2e clic sur une case déjà sélectionnée)
+   Mode CREUX : intérieur blanc, liseré noir. Inverse exact du
+   mode normal (jaune plein, liseré noir) → contraste visuel net.
+   ============================================================ */
+
+.planche-handle-svg.content-mode {
+  fill: #ffffff;
+  stroke: #1e1e2e;
+}
+
+/* ============================================================
+   Cases en mode "sélection multiple"
+   ============================================================ */
+
+.planche-case-g.multi-selected .planche-case-path {
+  stroke: #3b82f6;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.6));
+}
+
+/* ============================================================
+   Bouton "voir toutes les pages" + tiroir de navigation
+   ============================================================ */
+
+.planche-pages-toggle {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin-top: 6px;
+  font-size: 13px;
+  background: #ffffff;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.planche-pages-toggle:hover {
+  background: #f0f0f3;
+}
+
+.planche-pages-toggle.open {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e40af;
+}
+
+.planche-pages-toggle[hidden] {
+  display: none;
+}
+
+/* Tiroir vertical à droite de la colonne outils */
+.planche-pages-drawer {
+  position: absolute;
+  left: 196px;
+  top: 8px;
+  max-height: calc(100% - 16px);
+  width: 84px;
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 10px;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.planche-pages-drawer[hidden] {
+  display: none;
+}
+
+.planche-pages-drawer::-webkit-scrollbar {
+  width: 4px;
+}
+
+.planche-pages-drawer::-webkit-scrollbar-thumb {
+  background: #dcdce0;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   Bouton "Ajouter une page" (au-dessus des miniatures)
+   ============================================================ */
+
+.planche-tools .planche-add-page-btn {
+  width: 100%;
+  height: 32px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ffffff;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.planche-tools .planche-add-page-btn:hover {
+  background: #f0f0f3;
+  border-color: #3b82f6;
+}
+
+.planche-add-page-btn:hover {
+  background: #f0f0f3;
+  border-color: #3b82f6;
+}
+
+
+/* Badge numéro de case affiché sur la page : non cliquable */
+.planche-case-number-badge {
+  pointer-events: none;
+}
+
+/* Numéro de l'empilement en VERT quand la case est sélectionnée */
+.planche-case-stack-item.selected .planche-case-stack-num {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+/* Boutons ▲▼ plus compacts.
+   On préfixe avec .planche-tools (et non juste .planche-case-stack-btn)
+   pour avoir la même priorité que la règle .planche-tools button
+   qui impose width/height = 44px. Sans ce préfixe, notre 11px est ignoré. */
+.planche-tools .planche-case-stack-btn {
+  width: 22px;
+  height: 22px;
+  font-size: 9px;
+  border-radius: 3px;
+  padding: 0;
+  min-width: 0;
+}
+
+/* On garde le bouton œil un peu plus grand pour la visibilité */
+.planche-tools .planche-case-stack-btn.eye {
+  width: 14px;
+  height: 14px;
+  font-size: 8px;
+}
+
+/* Rangée miniature courante + bouton toggle */
+.planche-thumb-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.planche-thumb-row .planche-thumbnails {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Toggle du tiroir : plus petit, collé à la miniature */
+.planche-tools .planche-pages-toggle {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  font-size: 8px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.planche-tools .planche-pages-toggle.open {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e40af;
+}
+
+/* Wrapper miniature + boutons de réordonnancement */
+.planche-thumb-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.planche-thumb-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.planche-tools .planche-thumb-btn {
+  width: 22px;
+  height: 16px;
+  padding: 0;
+  font-size: 8px;
+  line-height: 1;
+  background: #f0f0f3;
+  color: #4a4a55;
+  border: 1px solid #dcdce0;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-tools .planche-thumb-btn:hover:not(:disabled) {
+  background: #e4e4e8;
+}
+
+.planche-tools .planche-thumb-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Boutons ▲▼ en overlay sur les miniatures de pages
+   ============================================================ */
+
+.planche-thumb-actions {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  z-index: 2;
+}
+
+.planche-tools .planche-thumb-btn {
+  width: 18px;
+  height: 14px;
+  padding: 0;
+  font-size: 7px;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.92);
+  color: #4a4a55;
+  border: 1px solid #dcdce0;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.planche-thumb:hover .planche-thumb-btn {
+  opacity: 1;
+  background: #ffffff;
+}
+
+.planche-tools .planche-thumb-btn:hover:not(:disabled) {
+  background: #e4e4e8;
+}
+
+.planche-tools .planche-thumb-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Traits d'aide à l'aimantation (snapping)
+   ============================================================ */
+
+.planche-snap-guides {
+  pointer-events: none;
+}
+
+.planche-snap-guides line {
+  pointer-events: none;
+}
+/* ============================================================
+   Traits d'aide à l'aimantation (snapping)
+   ============================================================ */
+
+.planche-snap-guides line {
+  /* Ces règles sont écrasées par les attributs inline du JS,
+     mais servent de "filet de sécurité" si on change un jour
+     l'implémentation côté JS. */
+  stroke: #dc2626 !important;
+  stroke-width: 2.5 !important;
+  stroke-dasharray: 8 4 !important;
+  filter: drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 0 1.5px #ffffff);
+}
+/* ============================================================
+   Couche des guides (lignes violettes en pointillés)
+   ============================================================ */
+
+.planche-guides-layer {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+/* ============================================================
+   Curseur sur les règles (tirage de guides)
+   ============================================================ */
+
+.planche-ruler-h,
+.planche-ruler-v {
+  cursor: crosshair;
+  user-select: none;
+}
+
+/* ============================================================
+   Tiroirs du panneau Propriétés (Planche)
+   ============================================================ */
+
+.planche-drawer {
+  border: 1px solid #e4e4e8;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+  margin-bottom: 8px;
+}
+
+.planche-drawer-header {
+  width: 100%;
+  padding: 8px 10px;
+  background: #f8f8fa;
+  color: #1e1e2e;
+  border: none;
+  border-bottom: 1px solid #e4e4e8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: background 0.15s;
+  text-align: left;
+  font-family: system-ui, sans-serif;
+}
+
+.planche-drawer-header:hover {
+  background: #eef0f5;
+}
+
+.planche-drawer-arrow {
+  font-size: 9px;
+  width: 10px;
+  display: inline-block;
+  transition: transform 0.15s;
+  color: #666;
+}
+
+.planche-drawer-title {
+  flex: 1;
+}
+
+.planche-drawer-icon {
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.planche-drawer-body {
+  padding: 10px;
+  max-height: 2000px;
+  overflow: hidden;
+  transition: max-height 0.2s ease-out, padding 0.2s ease-out;
+}
+
+.planche-drawer.closed .planche-drawer-body {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.planche-drawer.closed .planche-drawer-arrow {
+  transform: rotate(-90deg);
+}
+
+.planche-drawer.closed .planche-drawer-header {
+  border-bottom: none;
+}
+
+/* Icône "rond bleu" pour Arrondi des coins */
+.planche-icon-radius-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3b82f6;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1.2px #3b82f6;
+  flex-shrink: 0;
+  margin-top: -1px;
+}
+
+/* Sous-section dans un tiroir (Arrondi, Trait…) */
+.planche-subsection {
+  margin-top: 10px;
+}
+
+.planche-subsection:first-child {
+  margin-top: 0;
+}
+
+.planche-subsection-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4a4a55;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed #ececef;
+}
+
+/* Boutons empilement agrandis */
+.planche-case-stack-list .planche-case-stack-btn {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+
+.planche-case-stack-list .planche-case-stack-btn.eye {
+  width: 22px;
+  height: 20px;
+  font-size: 11px;
+}
+
+.planche-case-stack-list .planche-case-stack-num {
+  font-size: 11px;
+  padding: 2px 0;
+}
+
+/* ============================================================
+   Toast pour case verrouillée (affiché au centre de l'écran)
+   ============================================================ */
+
+.planche-locked-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(30, 30, 46, 0.95);
+  color: #ffffff;
+  padding: 14px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  z-index: 9999;
+  text-align: center;
+  pointer-events: none;
+  max-width: 400px;
+  line-height: 1.4;
+  transition: opacity 0.4s;
+}
+
+.planche-locked-toast.fade-out {
+  opacity: 0;
+} 
+  
+/* ============================================================
+   Topbar (zoombar à gauche + boutons à côté)
+   ============================================================ */
+
+.planche-root {
+  gap: 0 !important;
+}
+
+.planche-topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  background: #4a4545;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  min-height: 52px;
+  overflow: visible;
+}
+
+/* Groupe central : centré via flex parent */
+.planche-topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Boutons droite : à 200px du centre */
+.planche-topbar-right {
+  position: absolute;
+  left: calc(50% + 200px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+/* Zoombar : ancrée à gauche DU CENTRE (plus au bord gauche).
+   Le bord droit du bloc est placé à 50% - 60px du bord gauche
+   de la topbar, donc à ~60px du centre. La valeur 60px est
+   calibrée pour laisser un peu d'air au bloc central (œil + livre),
+   dont la largeur est d'environ 80-90px (demi-largeur ~40-45px).
+   Si le zoom chevauche encore le bloc central, augmenter (ex: 70px,
+   80px). Si trop d'espace, diminuer (50px, 40px). */
+.planche-topbar-left {
+  position: absolute;
+  right: calc(50% + 90px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #4a4545;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  padding: 4px 8px;
+  opacity: 0.7;
+  transition: opacity 0.25s;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.planche-topbar-left:hover { opacity: 1; }
+
+.planche-topbar-left button {
+  padding: 2px 6px;
+  min-width: 24px;
+  height: 24px;
+  background: #ffffff;
+  color: #1e1e2e;
+  border: 1px solid #000000;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-topbar-left button:hover {
+  background: #f5f5f5;
+}
+
+.planche-topbar-left .custom-slider {
+  width: 100px;
+  flex-shrink: 0;
+}
+
+.planche-topbar-left .zoom-label {
+  font-size: 11px;
+  color: #ffffff;
+  font-weight: 600;
+  min-width: 44px;
+  text-align: center;
+}
+
+/* --- Boutons : 40×40 carrés, à côté du zoom --- */
+.planche-topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.planche-topbar-center button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.planche-topbar-center button:hover:not(:disabled) {
+  background: #e4e4e8;
+}
+
+.planche-topbar-center button.active {
+  background: #3b82f6;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.planche-topbar-center button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.planche-topbar-center .planche-delete-btn {
+  color: #c0392b;
+  border-color: #f5b7b1;
+}
+
+.planche-topbar-center .planche-delete-btn:hover:not(:disabled) {
+  background: #ffe5e5;
+  border-color: #c0392b;
+}
+
+/* ============================================================
+   Mode prévisualisation en place
+   ============================================================ */
+
+.planche-root.preview-in-place .planche-handles-group,
+.planche-root.preview-in-place .planche-vertices-group,
+.planche-root.preview-in-place .planche-add-point-cursor-group,
+.planche-root.preview-in-place .planche-page-text-selection,
+.planche-root.preview-in-place .planche-open-comp-btn,
+.planche-root.preview-in-place .planche-lock-btn,
+.planche-root.preview-in-place .planche-page-text-lock-btn,
+.planche-root.preview-in-place .planche-fit-btn,
+.planche-root.preview-in-place .planche-case-number-badge,
+.planche-root.preview-in-place .planche-margins-outer,
+.planche-root.preview-in-place .planche-margins,
+.planche-root.preview-in-place .planche-snap-guides,
+.planche-root.preview-in-place .planche-guides-layer {
+  display: none !important;
+}
+
+.planche-root.preview-in-place .planche-viewport {
+  background: #1a1a1a !important;
+}
+
+.planche-root.preview-in-place .planche-page-wrap {
+  outline: none !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+
+
+.planche-topbar-right {
+  position: absolute;
+  left: calc(50% + 200px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 2;
+
+}
+
+.planche-topbar-right button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.planche-topbar-right button:hover:not(:disabled) {
+  background: #e4e4e8;
+}
+
+.planche-topbar-right button.active {
+  background: #3b82f6;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.planche-topbar-right button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.planche-topbar-right .planche-delete-btn {
+  color: #c0392b;
+  border-color: #f5b7b1;
+}
+
+.planche-topbar-right .planche-delete-btn:hover:not(:disabled) {
+  background: #ffe5e5;
+  border-color: #c0392b;
+}
+
+/* ============================================================
+   Bouton "Tout cadenasser" (🔒) de la topbar droite
+   État actif : bordure rouge + halo, pour signaler que TOUTES
+   les cases de la page sont verrouillées (comme le cadenas
+   rouge autour des cases individuelles).
+   ============================================================ */
+
+.planche-topbar-right button[data-tool="lock-all"].lock-all-active {
+  border: 2px solid #ef4444;
+  background: #fef2f2;
+  /* Cadenas noir même quand le bouton est actif. */
+  color: #1e1e2e;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+}
+
+.planche-topbar-right button[data-tool="lock-all"].lock-all-active:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+/* ============================================================
+   Bloc "Empilement des cases" (colonne gauche, sous les miniatures)
+   ============================================================ */
+
+.planche-case-stack-box {
+  width: 100%;
+  margin-top: 16px;
+  flex-shrink: 0;
+}
+
+/* Le tiroir "stack" lui-même : cadre bien défini. */
+.planche-case-stack-box .planche-drawer {
+  border: 2px solid #dcdce0;
+  border-radius: 8px;
+  background: #ffffff;
+  margin-bottom: 0;
+  overflow: hidden;
+}
+
+/* En-tête : position relative pour permettre le centrage absolu
+   du titre, et le positionnement absolu de la flèche. */
+.planche-case-stack-box .planche-drawer-header {
+  position: relative;
+  width: 100%;
+  background: #f4f4f7;
+  border-bottom: 1px solid #e4e4e8;
+  padding: 8px 28px;         /* même padding à gauche et à droite */
+  font-size: 11px;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Le titre : occupe toute la largeur disponible, avec l'icône
+   et le texte alignés horizontalement et centrés ensemble.
+   Le padding symétrique du parent (28px) garantit que rien ne
+   passe sous la flèche ni sous le bord droit. */
+.planche-case-stack-box .planche-drawer-title {
+  flex: 1 1 auto;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;                 /* espace entre l'icône et le mot */
+}
+
+/* Conteneur de l'icône : centre le SVG verticalement dans la ligne. */
+.planche-case-stack-box .planche-drawer-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;      /* le SVG hérite de la couleur du texte */
+}
+
+/* Le texte se comporte comme avant (centrage déjà géré par le flex parent). */
+.planche-case-stack-box .planche-drawer-title-text {
+  display: inline-block;
+}
+
+/* La flèche ▼ : ancrée à gauche, centrée verticalement. */
+.planche-case-stack-box .planche-drawer-arrow {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  transform-origin: center;
+}
+
+/* État replié : on combine les deux transformations
+   (centrage vertical + rotation -90°). */
+.planche-case-stack-box .planche-drawer.closed .planche-drawer-arrow {
+  transform: translateY(-50%) rotate(-90deg);
+}
+
+.planche-case-stack-box .planche-drawer.closed .planche-drawer-header {
+  border-bottom: none;
+}
+
+.planche-case-stack-box .planche-drawer-body {
+  padding: 8px;
+}
+
+.planche-case-stack-box .planche-case-stack-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   Boutons Annuler / Refaire dans la topbar
+   ============================================================ */
+
+.planche-topbar-right button[data-action="undo"],
+.planche-topbar-right button[data-action="redo"] {
+  /* Icônes SVG : pas de padding interne, on centre l'icône. */
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-topbar-right button[data-action="undo"] svg,
+.planche-topbar-right button[data-action="redo"] svg {
+  pointer-events: none;
+}
+
+/* Séparateur vertical entre undo/redo et les boutons d'action. */
+.planche-topbar-sep {
+  width: 1px;
+  height: 28px;
+  background: #dcdce0;
+  margin: 0 4px;
+  flex-shrink: 0;
+  align-self: center;
+}/* ============================================================
+   Bouton "Aller à la Bibliothèque" (modale biblio vide)
+   ============================================================ */
+
+.planche-image-modal-go-library {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #3b82f6;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.planche-image-modal-go-library:hover {
+  background: #2563eb;
+}
+
+.planche-image-modal-go-library img {
+  width: 18px;
+  height: 18px;
+  display: block;
+  object-fit: contain;
+  /* Force l'icône en blanc sur le fond bleu, quelle que soit
+     sa couleur d'origine. */
+  filter: brightness(0) invert(1);
+}
+
+/* ============================================================
+   Bouton "Éditer le texte" du texte libre de page
+   (fond blanc, bordure noire, icône et texte noirs)
+   ============================================================ */
+
+.planche-page-text-edit-btn {
+  padding: 8px 10px;
+  border: 1px solid #1e1e2e;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1e1e2e;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.planche-page-text-edit-btn:hover:not(:disabled) {
+  background: #f0f0f3;
+}
+
+.planche-page-text-edit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.planche-page-text-edit-btn img {
+  width: 18px;
+  height: 18px;
+  display: block;
+  pointer-events: none;
+  object-fit: contain;
+  /* Force l'icône en noir pur, quelle que soit sa couleur d'origine */
+  filter: brightness(0);
+}
+
+/* ============================================================
+   Réduction des marges dans le panneau Propriétés (Planche)
+   Uniquement les tiroirs de .planche-props (Taille et position /
+   Contours / Guides / Format), pas ceux de la colonne gauche
+   (Pile de cases) qui ont leur propre réglage.
+   ============================================================ */
+
+.planche-props .planche-drawer-body {
+  padding: 5px;
+}
+
+.planche-props .prop-row {
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   Bloc "Dessiner des cases" (colonne gauche, sous les miniatures)
+   ============================================================ */
+
+.planche-draw-cases-box {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 2px solid #dcdce0;
+  flex-shrink: 0;
+}
+
+.planche-draw-cases-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #1e1e2e;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.planche-draw-cases-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Spécificité augmentée avec .planche-tools pour passer devant
+   .planche-tools button (qui force 44x44). */
+.planche-tools .planche-draw-case-btn {
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  background: #2e2e38;          /* anthracite, cohérent avec Comp/Bibliothèque */
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.planche-tools .planche-draw-case-btn:hover {
+  background: #3a3a44;
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+.planche-tools .planche-draw-case-btn:active {
+  transform: scale(0.97);
+}
+
+.planche-draw-case-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* État actif : le bouton de la forme actuellement choisie
+   pour le tracé par défaut sur le fond. */
+
+.planche-tools .planche-draw-case-btn.active:hover {
+  background: #2563eb;
+}
+
+.planche-tools .planche-draw-case-btn.active {
+  background: #facc15;
+  border-color: #eab308;
+}
+.planche-tools .planche-draw-case-btn.active .planche-draw-case-icon {
+  filter: brightness(0);   /* icône noire sur fond jaune */
+}
+
+/* ============================================================
+   Bouton "Importer une image" (colonne gauche, sous les boutons
+   de cases). Style anthracite cohérent avec les autres boutons.
+   ============================================================ */
+
+/* ============================================================
+   Bloc "Importer une image" (colonne gauche, sous "Dessiner des cases")
+   Structure identique au bloc "Dessiner des cases" :
+   un titre + un rang de boutons carrés avec icône seule.
+   ============================================================ */
+
+.planche-import-case-image-box {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 2px solid #dcdce0;
+  flex-shrink: 0;
+}
+
+.planche-import-case-image-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #1e1e2e;
+  text-align: center;
+  margin-bottom: 6px;
+  /* Garantit l'affichage sur une seule ligne, même si le mot est
+     proche de la largeur disponible. */
+  white-space: nowrap;
+}
+
+.planche-import-case-image-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.planche-tools .planche-import-case-image-btn {
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  background: #2e2e38;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.planche-tools .planche-import-case-image-btn:hover {
+  background: #3a3a44;
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+.planche-tools .planche-import-case-image-btn:active {
+  transform: scale(0.97);
+}
+
+.planche-import-image-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  filter: brightness(0) invert(1);
+}
+/* ============================================================
+   Bloc "Ajouter du texte" (colonne gauche, sous "Ajouter une image")
+   Structure identique au bloc "Ajouter une image" :
+   un titre + un rang de boutons carrés.
+   ============================================================ */
+
+.planche-add-text-box {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 2px solid #dcdce0;
+  flex-shrink: 0;
+}
+
+.planche-add-text-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #1e1e2e;
+  text-align: center;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.planche-add-text-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Bouton carré icône-seule, cohérent avec les boutons de cases
+   et d'import (anthracite, 40×40, hover bleu + scale 1.05). */
+.planche-tools .planche-add-text-btn {
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  background: #2e2e38;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  color: #ffffff;
+}
+
+.planche-tools .planche-add-text-btn:hover {
+  background: #3a3a44;
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+.planche-tools .planche-add-text-btn:active {
+  transform: scale(0.97);
+}
+
+.planche-add-text-btn svg {
+  pointer-events: none;
+}
+
+/* ============================================================
+   Bloc "Sculpter une case" (colonne gauche, sous "Ajouter du texte")
+   Structure identique aux blocs précédents.
+   ============================================================ */
+
+.planche-add-sculpt-box {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 2px solid #dcdce0;
+  flex-shrink: 0;
+}
+
+.planche-add-sculpt-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #1e1e2e;
+  text-align: center;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.planche-add-sculpt-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Bouton carré icône-seule, cohérent avec les autres boutons de la
+   colonne. Il peut être désactivé (aucune case sélectionnée ou case
+   verrouillée) : opacité réduite + curseur not-allowed. */
+.planche-tools .planche-add-sculpt-btn {
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  background: #2e2e38;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  color: #ffffff;
+}
+
+.planche-tools .planche-add-sculpt-btn:hover:not(:disabled) {
+  background: #3a3a44;
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+.planche-tools .planche-add-sculpt-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.planche-tools .planche-add-sculpt-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* État actif (mode sculpture en cours) : fond bleu, cohérent avec
+   le bouton équivalent de la topbar. */
+.planche-tools .planche-add-sculpt-btn.active {
+  background: #3b82f6;
+  border-color: #2563eb;
+}
+
+.planche-add-sculpt-btn svg {
+  pointer-events: none;
+}
+
+/* ============================================================
+   THÈME WONTON SOUP — Surcharges pour la colonne gauche de Planche
+   Ce bloc écrase les couleurs du thème clair précédent. Il est
+   placé en fin de fichier pour gagner la cascade sans avoir à
+   traquer chaque déclaration existante.
+   Tout est réversible : supprimer ce bloc restaure l'ancien rendu.
+   ============================================================ */
+
+/* --- Panneau principal : fond teinté de l'espace --- */
+.planche-tools {
+  background: var(--accent-panel);
+  border-color: var(--deco-focus);
+}
+
+/* --- Boutons génériques (Ajouter une page, toggle pages) --- */
+.planche-tools button,
+.planche-tools .planche-add-page-btn,
+.planche-tools .planche-pages-toggle {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-tools button:hover,
+.planche-tools .planche-add-page-btn:hover,
+.planche-tools .planche-pages-toggle:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.planche-tools .planche-pages-toggle.open {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* --- Titres de blocs (Dessiner des cases, Ajouter une image…) --- */
+.planche-draw-cases-title,
+.planche-import-case-image-title,
+.planche-add-text-title,
+.planche-add-sculpt-title {
+  color: var(--fg-normal);
+}
+
+/* --- Bordures de séparation entre les blocs --- */
+.planche-draw-cases-box,
+.planche-import-case-image-box,
+.planche-add-text-box,
+.planche-add-sculpt-box {
+  border-top-color: var(--deco-focus);
+}
+
+/* --- Boutons carrés d'action (cases, image, texte, sculpter) --- */
+.planche-tools .planche-draw-case-btn,
+.planche-tools .planche-import-case-image-btn,
+.planche-tools .planche-add-text-btn,
+.planche-tools .planche-add-sculpt-btn {
+  background: var(--bg-button-alt);
+  border-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+.planche-tools .planche-draw-case-btn:hover,
+.planche-tools .planche-import-case-image-btn:hover,
+.planche-tools .planche-add-text-btn:hover,
+.planche-tools .planche-add-sculpt-btn:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent-end);
+  color: var(--accent-text);
+}
+
+/* L'icône SVG d'une case active (forme sélectionnée) doit
+   passer en noir quand le fond devient jaune/bleu/vert/rose. */
+.planche-tools .planche-draw-case-btn:hover .planche-draw-case-icon,
+.planche-tools .planche-import-case-image-btn:hover .planche-import-image-icon,
+.planche-tools .planche-add-text-btn:hover svg,
+.planche-tools .planche-add-sculpt-btn:hover:not(:disabled) svg {
+  filter: brightness(0);
+}
+
+/* --- Bouton "Dessiner une case" à l'état actif (forme choisie) --- */
+.planche-tools .planche-draw-case-btn.active {
+  background: var(--accent);
+  border-color: var(--accent-end);
+}
+
+.planche-tools .planche-draw-case-btn.active .planche-draw-case-icon {
+  filter: brightness(0);
+}
+
+/* --- Bouton Sculpter à l'état actif (mode sculpture en cours) --- */
+.planche-tools .planche-add-sculpt-btn.active {
+  background: var(--accent);
+  border-color: var(--accent-end);
+  color: var(--accent-text);
+}
+
+.planche-tools .planche-add-sculpt-btn.active svg {
+  filter: brightness(0);
+}
+
+/* --- État désactivé (Sculpter sans sélection) --- */
+.planche-tools .planche-add-sculpt-btn:disabled {
+  background: var(--bg-button);
+  border-color: var(--deco-focus);
+  color: var(--fg-inactive);
+  opacity: 0.5;
+}
+
+/* ============================================================
+   THÈME WONTON SOUP — Surcharges pour la colonne droite de Planche
+   (panneau Propriétés, tiroirs, champs, labels, pile de cases).
+   Réversible : supprimer ce bloc restaure l'ancien rendu.
+   ============================================================ */
+
+/* --- Panneau Propriétés : fond + bordure --- */
+.planche-props {
+  background: var(--accent-panel);
+  border-left-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+/* --- Titres de section (h3) --- */
+.planche-props h3 {
+  color: var(--fg-normal);
+}
+
+.planche-props h3.section {
+  border-top-color: var(--deco-focus);
+}
+
+/* --- Tiroirs (Format et marges, Guides, Pile de cases) --- */
+.planche-drawer {
+  background: var(--bg-button-alt);
+  border-color: var(--deco-focus);
+}
+
+.planche-drawer-header {
+  background: var(--bg-window-alt);
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+.planche-drawer-header:hover {
+  background: var(--bg-window);
+}
+
+.planche-drawer-arrow {
+  color: var(--fg-inactive);
+}
+
+.planche-drawer-icon {
+  color: var(--fg-inactive);
+}
+
+/* --- Sous-sections (Taille de la page, Résolution, Marges) --- */
+.planche-subsection-title {
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+.planche-icon-radius-dot {
+  border-color: var(--bg-button-alt);
+  box-shadow: 0 0 0 1.2px var(--accent);
+  background: var(--accent);
+}
+
+/* --- Labels de champ --- */
+.planche-props .prop-row label {
+  color: var(--fg-normal);
+}
+
+.planche-props .prop-row .unit {
+  color: var(--fg-inactive);
+}
+
+/* --- Champs texte, number --- */
+.planche-props .prop-row input {
+  background: var(--bg-view);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-props .prop-row input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* --- Selects --- */
+.planche-props .prop-row select {
+  background: var(--bg-view);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-props .prop-row select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* --- Input color --- */
+.planche-props .prop-row input[type="color"] {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+/* --- Input range (sliders) --- */
+.planche-props input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* --- Paragraphes d'info --- */
+.planche-props .info {
+  color: var(--fg-inactive);
+}
+
+/* --- Bloc "Pile de cases" (en bas, dans la colonne gauche, mais
+   on le traite ici pour la cohérence avec les autres tiroirs) --- */
+.planche-case-stack-box .planche-drawer {
+  border-color: var(--deco-focus);
+  background: var(--bg-button-alt);
+}
+
+.planche-case-stack-box .planche-drawer-header {
+  background: var(--bg-window-alt);
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+/* --- Items de la pile de cases --- */
+.planche-case-stack-item {
+  background: var(--bg-window-alt);
+  border-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+.planche-case-stack-item:hover {
+  background: var(--bg-window);
+  border-color: var(--deco-hover);
+}
+
+.planche-case-stack-item.selected {
+  background: var(--accent);
+  border-color: var(--accent-end);
+  color: var(--accent-text);
+}
+
+.planche-case-stack-item.selected .planche-case-stack-num {
+  color: var(--accent-text);
+}
+
+.planche-case-stack-num {
+  color: var(--fg-normal);
+}
+
+.planche-case-stack-btn {
+  background: var(--bg-button);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-case-stack-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.planche-case-stack-empty {
+  color: var(--fg-inactive);
+}
+
+/* ============================================================
+   THÈME WONTON SOUP — Surcharges pour les boutons inline
+   des tiroirs de Propriétés.
+
+   Ces boutons sont générés dans planche.js avec un style en
+   dur (background:#f0f0f3, color:#1e1e2e, border:#dcdce0).
+   Comme le style inline gagne la cascade, on utilise
+   !important pour les écraser proprement.
+
+   Ciblé sur .planche-props pour ne pas toucher :
+   - les boutons d'action de la colonne gauche (déjà traités en 3.1)
+   - la pile de cases (traitée en 3.2)
+   - les boutons de la topbar (à traiter en 3.3)
+   ============================================================ */
+
+/* --- Boutons clairs dans le panneau Propriétés --- */
+.planche-props button[style*="background:#f0f0f3"],
+.planche-props button[style*="background: #f0f0f3"] {
+  background: var(--bg-button-alt) !important;
+  color: var(--fg-normal) !important;
+  border-color: var(--deco-focus) !important;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.planche-props button[style*="background:#f0f0f3"]:hover,
+.planche-props button[style*="background: #f0f0f3"]:hover {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+/* --- Cas particulier : bouton Retoucher (fond violet) ---
+   On garde le violet (c'est une action spéciale), mais on
+   adapte la bordure pour rester lisible sur fond sombre. */
+.planche-props button#prop-retouch {
+  border-color: #a78bfa !important;
+}
+
+.planche-props button#prop-retouch:hover {
+  background: #7c3aed !important;
+  border-color: #6d28d9 !important;
+}
+
+/* --- Boutons d'édition de texte libre (G / I / S / alignements)
+   générés par _renderPageTextProps. Ceux qui sont ACTIFS ont
+   un background:#3b82f6 en inline → on le remplace par l'accent
+   pour qu'ils suivent la couleur de l'espace. --- */
+.planche-props button[style*="background:#3b82f6"] {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+/* --- Bouton "Éditer le texte" (classe dédiée, fond blanc,
+   bordure noire) — on l'inverse pour qu'il reste lisible. --- */
+.planche-page-text-edit-btn {
+  background: var(--bg-button-alt) !important;
+  color: var(--fg-normal) !important;
+  border-color: var(--deco-focus) !important;
+}
+
+.planche-page-text-edit-btn:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+/* L'icône crayon de ce bouton était forcée en noir — on la
+   repasse en blanc tant qu'on est au repos sur fond sombre. */
+.planche-page-text-edit-btn img {
+  filter: brightness(0) invert(1) !important;
+}
+
+/* Au survol, le fond devient accent (clair) → icône noire. */
+.planche-page-text-edit-btn:hover:not(:disabled) img {
+  filter: brightness(0) !important;
+}
+
+/* --- Color input des textes libres (id ptext-color) : ajusté
+   pour le fond sombre. Le picker natif reste natif. --- */
+.planche-props input[type="color"] {
+  border-color: var(--deco-focus) !important;
+}
+
+/* ============================================================
+   THÈME WONTON SOUP — Surcharges pour la topbar, les règles,
+   le viewport et les miniatures de Planche.
+   Réversible : supprimer ce bloc restaure l'ancien rendu.
+   ============================================================ */
+
+/* --- Barre du haut (topbar principale) --- */
+.planche-topbar {
+  background: var(--bg-window);
+  border-color: var(--deco-focus);
+}
+
+/* --- Bloc zoom à gauche (déjà translucide, on change juste les couleurs) --- */
+.planche-topbar-left {
+  background: var(--bg-window-alt);
+  border-color: var(--deco-focus);
+}
+
+.planche-topbar-left button {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-topbar-left button:hover {
+  background: var(--bg-button);
+}
+
+.planche-topbar-left .zoom-label {
+  color: var(--fg-normal);
+}
+
+/* Slider custom dans la topbar */
+.planche-topbar-left .custom-slider-track {
+  background: var(--bg-button);
+}
+
+.planche-topbar-left .custom-slider-fill {
+  background: var(--accent);
+}
+
+.planche-topbar-left .custom-slider-thumb {
+  background: var(--bg-window);
+  border-color: var(--accent);
+}
+
+/* --- Boutons centraux et de droite --- */
+.planche-topbar-center button,
+.planche-topbar-right button {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-topbar-center button:hover:not(:disabled),
+.planche-topbar-right button:hover:not(:disabled) {
+  background: var(--bg-button);
+}
+
+/* Bouton multi-select actif */
+.planche-topbar-center button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* Bouton "Tout cadenasser" à l'état actif (toutes les cases verrouillées) */
+.planche-topbar-right button[data-tool="lock-all"].lock-all-active {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #1e1e2e;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+}
+
+.planche-topbar-right button[data-tool="lock-all"].lock-all-active:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+/* Bouton "Preview in-place" actif */
+.planche-topbar-right button[data-tool="preview-inplace"].active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* Bouton Supprimer : garde son esprit rouge */
+.planche-topbar-right .planche-delete-btn {
+  color: var(--fg-negative);
+  border-color: color-mix(in srgb, var(--fg-negative) 45%, var(--deco-focus));
+}
+
+.planche-topbar-right .planche-delete-btn:hover:not(:disabled) {
+  background: var(--fg-negative);
+  color: #1e1e2e;
+  border-color: var(--fg-negative);
+}
+
+/* Séparateur vertical entre undo/redo et lock-all/preview/supprimer */
+.planche-topbar-sep {
+  background: var(--deco-focus);
+}
+
+/* --- Règles (frise horizontale et verticale) et coin --- */
+.planche-ruler-h,
+.planche-ruler-v,
+.planche-corner {
+  background: var(--bg-window-alt);
+  border-color: var(--deco-focus);
+}
+
+.ruler-tick {
+  background: var(--fg-inactive);
+}
+
+.ruler-label {
+  color: var(--fg-inactive);
+}
+
+.ruler-cursor-h,
+.ruler-cursor-v {
+  background: var(--accent);
+}
+
+/* --- Viewport (zone centrale) : passe en sombre, la page A4
+   blanche ressort fortement --- */
+.planche-viewport {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+/* Le contour de la page A4 (outline noire) → plus subtil */
+.planche-page-wrap {
+  outline-color: var(--deco-focus);
+}
+
+/* --- Miniatures de pages --- */
+.planche-thumb {
+  background: var(--bg-button-alt);
+  border-color: var(--deco-focus);
+}
+
+.planche-thumb:hover {
+  border-color: var(--deco-hover);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.planche-thumb.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Numéro dans la miniature */
+.planche-thumb-num {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.planche-thumb.active .planche-thumb-num {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Boutons ▲▼ sur les miniatures */
+.planche-tools .planche-thumb-btn {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-tools .planche-thumb-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* --- Tiroir de navigation entre pages --- */
+.planche-pages-drawer {
+  background: var(--bg-window-alt);
+  border-color: var(--deco-focus);
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================
+   Correctif 3.3b — Fond global de la grille Planche
+   La grille (.planche-body) avait un fond clair #e8e8ec qui
+   apparaissait dans les zones non couvertes par les panneaux :
+   - bande entre la colonne gauche et le viewport
+   - bande à droite du viewport
+   - ligne 1 (au-dessus de la colonne droite) à droite de la règle
+   On la passe en sombre Wonton.
+   ============================================================ */
+
+.planche-body {
+  background: var(--bg-window);
+}
+
+/* ============================================================
+   Bouton "Sculpter la case" (dans le tiroir Forme, panneau droite)
+   ============================================================ */
+
+.planche-props-sculpt-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--deco-focus, #dcdce0);
+  border-radius: 4px;
+  background: var(--bg-button-alt, #f0f0f3);
+  color: var(--fg-normal, #1e1e2e);
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.planche-props-sculpt-btn:hover:not(:disabled) {
+  background: var(--accent, #facc15);
+  color: var(--accent-text, #1e1e2e);
+  border-color: var(--accent-end, #eab308);
+}
+
+/* État ACTIF : le mode sculpture est en cours. */
+.planche-props-sculpt-btn.active {
+  background: var(--accent, #3b82f6);
+  color: var(--accent-text, #fff);
+  border-color: var(--accent-end, #2563eb);
+}
+
+.planche-props-sculpt-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Colonne gauche de Planche : tiroirs "Outils de dessin" et
+   "Pages" + bouton "+ Une page" distinct au milieu.
+   ============================================================ */
+
+/* Le conteneur .planche-tools passe en "empilement souple" :
+   les tiroirs prennent leur hauteur naturelle, et le gap les
+   sépare proprement. */
+.planche-tools {
+  gap: 10px;
+}
+
+/* --- Tiroirs de la colonne gauche --- */
+/* On utilise .planche-drawer existant (déjà stylé), mais on
+   s'assure que la largeur est bien 100% et que le tiroir ne se
+   fait pas écraser par le flex parent. */
+.planche-tools .planche-drawer {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* Padding plus resserré dans le corps (colonne étroite). */
+.planche-tools .planche-drawer-body {
+  padding: 8px;
+}
+
+/* ============================================================
+   Bouton "+ Une page" : distinct des tiroirs (couleur accent)
+   ============================================================ */
+
+.planche-tools .planche-add-page-btn {
+  width: 100%;
+  height: 36px;
+  padding: 6px 10px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 1px solid var(--accent-end);
+  border-radius: 6px;
+  cursor: pointer;
+  /* Effet relief : petit soulignement solide pour bien le
+     distinguer des tiroirs (qui n'ont pas cet effet). */
+  box-shadow:
+    0 2px 0 var(--accent-end),
+    0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  flex-shrink: 0;
+}
+
+.planche-tools .planche-add-page-btn:hover {
+  filter: brightness(1.08);
+}
+
+.planche-tools .planche-add-page-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 0 var(--accent-end),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================
+   Retrait des bordures supérieures des blocs Cases et Image
+   (ils sont maintenant dans le tiroir "Outils de dessin",
+   les séparateurs verticaux ne sont plus utiles).
+   ============================================================ */
+
+.planche-tools .planche-draw-cases-box,
+.planche-tools .planche-import-case-image-box {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Sauf le 2e bloc (Image) qui garde un petit séparateur avec
+   le bloc Cases au-dessus. */
+.planche-tools .planche-import-case-image-box {
+  border-top: 1px solid var(--deco-focus, #dcdce0);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+/* ============================================================
+   Correctif Planche — En-têtes des tiroirs dans la colonne gauche
+   
+   La règle globale `.planche-tools button` force une taille
+   44×44 et une police de 20px sur TOUS les boutons de la colonne.
+   Les en-têtes de tiroirs (.planche-drawer-header) étant des
+   <button>, ils héritent de cette règle → texte géant, faux
+   bouton 44×44, débordement.
+   
+   On rétablit ici le style standard de .planche-drawer-header
+   (même apparence que les tiroirs du panneau Propriétés).
+   ============================================================ */
+
+.planche-tools .planche-drawer-header {
+  /* Reset des dimensions forcées par .planche-tools button */
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  /* Reset de la police et du padding */
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  /* Reset du centrage (le header doit être aligné à gauche) */
+  justify-content: flex-start;
+  /* Look du tiroir standard */
+  background: var(--bg-window-alt, #f8f8fa);
+  color: var(--fg-normal, #1e1e2e);
+  border: none;
+  border-bottom: 1px solid var(--deco-focus, #e4e4e8);
+  text-align: left;
+  border-radius: 0;
+}
+
+.planche-tools .planche-drawer-header:hover {
+  background: var(--bg-window, #eef0f5);
+}
+
+/* Restaure l'apparence de la flèche et du titre */
+.planche-tools .planche-drawer-arrow {
+  font-size: 9px;
+  width: 10px;
+  display: inline-block;
+  transition: transform 0.15s;
+  color: var(--fg-inactive, #666);
+}
+
+.planche-tools .planche-drawer-title {
+  flex: 1;
+  text-align: left;
+}
+
+.planche-tools .planche-drawer-icon {
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* Le conteneur global .planche-tools ne doit pas être un flex
+   centré — il doit empiler ses enfants verticalement. */
+.planche-tools {
+  align-items: stretch;
+}
+
+/* ============================================================
+   Pile de cases 3D (tiroir "Pile de cases" de la colonne gauche)
+   ============================================================ */
+
+.planche-case-stack-3d-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.planche-case-stack-3d {
+  position: relative;
+  width: 100%;
+  height: 130px; /* Hauteur de la scène 3D */
+  perspective: 600px; /* Effet de profondeur */
+  perspective-origin: 50% 50%;
+  margin-bottom: 8px;
+}
+
+/* Carte individuelle */
+.planche-case-stack-card {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 90px;
+  height: 70px;
+  margin-left: -45px; /* Centrage horizontal */
+  background: rgba(30, 30, 46, 0.8);
+  border: 2px solid var(--deco-focus);
+  border-radius: 4px;
+  color: var(--fg-normal); /* Couleur héritée par le tracé SVG */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  transform-origin: center center;
+}
+
+/* Numéro d'ordre dans le coin */
+.planche-case-stack-card::before {
+  content: attr(data-index);
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--fg-inactive);
+  pointer-events: none;
+}
+
+/* Survol */
+.planche-case-stack-card:hover {
+  border-color: var(--fg-inactive);
+}
+
+/* Case sélectionnée : on change le contour (accent jaune) */
+.planche-case-stack-card.active {
+  border-color: var(--accent); /* Jaune sur Planche */
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.5), 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.planche-case-stack-card.active::before {
+  color: var(--accent);
+}
+
+/* ============================================================
+   Boutons d'action sous la pile (▲ ▼ 👁)
+   ============================================================ */
+
+.planche-case-stack-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.planche-tools .stack-btn {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  font-size: 10px;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.planche-tools .stack-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.planche-tools .stack-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Wontonisation de la modale d'import d'image (Planche)
+   ============================================================ */
+
+.planche-image-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+}
+
+.planche-image-modal-header {
+  border-bottom-color: var(--deco-focus);
+}
+
+.planche-image-modal-header h3 {
+  color: var(--fg-normal);
+}
+
+.planche-image-modal-close {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.planche-image-modal-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.planche-image-modal-body {
+  background: var(--bg-window);
+}
+
+.planche-image-modal-category h4 {
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+.planche-image-modal-item {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+.planche-image-modal-item:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.planche-image-modal-empty {
+  color: var(--fg-inactive);
+}
+
+.planche-image-modal-go-library {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.planche-image-modal-go-library:hover {
+  filter: brightness(1.1);
+}
+
+.planche-image-modal-go-library img {
+  filter: brightness(0);
+}
+
+/* ============================================================
+   Miniature de la page courante (couloir simplifié)
+   ============================================================ */
+
+.planche-current-page-container {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+/* Wrapper autour de la miniature + badge. Position relative
+   pour permettre le positionnement absolu du badge. */
+.planche-page-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  /* Réserve la place du badge sous la miniature. */
+  padding-bottom: 18px;
+}
+
+/* Le badge est positionné dans le padding du wrapper, sous la
+   miniature. Il n'est plus clippé par le overflow: hidden du
+   .planche-thumb. */
+.planche-page-badge {
+  position: absolute;
+  bottom: -5%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Quand le wrapper est survolé, le badge reste lisible. */
+.planche-page-badge-wrap:hover .planche-page-badge {
+  filter: brightness(1.05);
+}
+
+/* ============================================================
+   Modale plein écran : Pages de l'histoire
+   ============================================================ */
+
+.planche-pages-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-pages-modal {
+  background: var(--bg-window);
+  border-radius: 10px;
+  width: 90vw;
+  max-width: 1000px;
+  height: 85vh;
+  max-height: 800px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--deco-focus);
+}
+
+.planche-pages-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--deco-focus);
+  background: var(--bg-window-alt);
+  flex-shrink: 0;
+}
+
+.planche-pages-modal-header h3 {
+  font-size: 16px;
+  color: var(--fg-normal);
+  margin: 0;
+  font-weight: 600;
+}
+
+.planche-pages-modal-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planche-pages-modal-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.planche-pages-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--bg-view);
+}
+
+.planche-pages-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.planche-page-modal-card {
+  background: var(--bg-window);
+  border: 2px solid var(--deco-focus);
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.planche-page-modal-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transform: translateY(-2px);
+}
+
+.planche-page-modal-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.planche-page-modal-card .planche-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 100 / 141;
+  border: none;
+  box-shadow: none;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  margin: 0;
+}
+
+.planche-page-modal-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-normal);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.planche-page-modal-num {
+  font-size: 10px;
+  color: var(--fg-inactive);
+  text-align: center;
+}
+
+.planche-pages-modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--deco-focus);
+  background: var(--bg-window-alt);
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.planche-pages-modal-new {
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-end);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.planche-pages-modal-new:hover {
+  filter: brightness(1.1);
+}
+
+/* ============================================================
+   Modale "Pages" : drag & drop de réordonnancement (Étape 3)
+   - .drag-source : carte en cours de déplacement (atténuée)
+   - .drop-before / .drop-after : indicateur d'insertion
+     (bande rose en haut ou en bas de la carte survolée)
+   On utilise un box-shadow inset pour ne pas dépendre de
+   `position: relative` sur la carte — au cas où la règle
+   existante change dans le futur.
+   ============================================================ */
+.planche-page-modal-card.drag-source {
+  opacity: 0.4;
+  cursor: grabbing;
+}
+
+/* Couleur de l'indicateur de drop dans la modale Pages.
+   Réutilise le jaune de l'émanata Éclair (#FAC546) : couleur
+   neutre vis-à-vis du code couleur des espaces (Planche = défaut,
+   Comp = bleu ardoise, Album = vert, Retouche = rose), donc pas
+   de confusion possible avec l'accent d'un autre onglet.
+   Modifier ici = modifier partout. */
+:root {
+  --pages-drag-indicator: #EFB000;
+}
+
+/* Barre verticale à GAUCHE de la carte survolée : la page sera
+   insérée AVANT elle. Deux couches de box-shadow : la barre
+   jaune (5px) + un liseré sombre (1px) qui la borde vers
+   l'intérieur pour garantir le contraste sur fond clair. */
+.planche-page-modal-card.drop-before {
+  box-shadow:
+    inset 6px 0 0 0 var(--pages-drag-indicator),
+    inset 5px 0 0 1px rgba(30, 30, 46, 0.4);
+}
+
+/* Barre verticale à DROITE : insérée APRÈS la carte survolée. */
+.planche-page-modal-card.drop-after {
+  box-shadow:
+    inset -6px 0 0 0 var(--pages-drag-indicator),
+    inset -5px 0 0 1px rgba(30, 30, 46, 0.4);
+}
+
+/* ============================================================
+   Modale "Pages" : input de renommage in-place (Étape 4)
+   - Doit hériter du style du nom (font, taille) pour éviter un
+     "saut" visuel quand le texte devient un champ.
+   - Largeur 100% pour occuper l'espace du nom.
+   ============================================================ */
+.planche-page-modal-name-input {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  padding: 2px 4px;
+  border: 1px solid var(--accent-1, #ff5e8a);
+  border-radius: 4px;
+  background: var(--bg-input, #fff);
+  color: var(--fg, #1e1e2e);
+  outline: none;
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   Modale "Pages" : phrase d'astuce au-dessus de la grille
+   La couleur (liseré + fond très pâle) utilise la même variable
+   que la barre de drop → les deux éléments parlent du même
+   mécanisme, l'utilisateur fait le lien visuellement.
+   ============================================================ */
+.planche-pages-modal-hint {
+  margin: 0 0 14px 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--fg-inactive, #666);
+  background: color-mix(in srgb, var(--pages-drag-indicator) 12%, transparent);
+  border-left: 3px solid var(--pages-drag-indicator);
+  border-radius: 4px;
+}
+.planche-page-modal-name-input:focus {
+  border-color: var(--accent-1, #ff5e8a);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-1, #ff5e8a) 25%, transparent);
+}
+
+/* ============================================================
+   Modale "Pages" : dimensionnement adaptatif
+   Objectif : pas d'espace vide quand il y a peu de pages, et
+   pas de débordement de l'écran quand il y en a beaucoup.
+   Ces règles se placent APRÈS les éventuelles règles existantes
+   pour les surcharger par cascade (même spécificité = la plus
+   récente gagne).
+   ============================================================ */
+.planche-pages-modal {
+  /* La largeur suit le contenu, avec un plancher et un plafond */
+  width: auto;
+  min-width: 320px;
+  max-width: min(90vw, 900px);
+  /* Idem en hauteur : suit le contenu, sans dépasser l'écran */
+  height: auto;
+  min-height: 0;
+  max-height: 90vh;
+  /* Autorise le scroll interne si beaucoup de pages */
+  display: flex;
+  flex-direction: column;
+}
+
+.planche-pages-modal-body {
+  /* Sans min-height imposé, le body se cale sur son contenu.
+     L'overflow gère le scroll vertical quand on dépasse 90vh. */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.planche-pages-modal-grid {
+  /* Les cartes s'alignent en haut du grid, sans étirement vertical
+     qui laisserait du vide quand il y a peu de pages. */
+  align-content: flex-start;
+}
+
+/* ============================================================
+   Modale "Pages" : bouton Supprimer sur les cartes (Étape 5)
+   Toujours visible (comme les ✕ des cartes Bibliothèque) : plus
+   découvrable qu'un bouton au hover uniquement.
+   ============================================================ */
+.planche-page-modal-card {
+  /* Sert d'ancre au bouton positionné en absolute. S'il y a déjà
+     un position:relative ailleurs dans le CSS, cette règle est
+     un no-op — elle ne casse rien. */
+  position: relative;
+}
+
+.planche-page-modal-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  color: #c0392b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.planche-page-modal-delete:hover {
+  background: #ffe4e0;
+  border-color: #c0392b;
+}
+
+.planche-page-modal-delete:active {
+  transform: scale(0.94);
+}
+
+/* ============================================================
+   Navigation entre pages (couloir de gauche)
+   Deux flèches qui encadrent la miniature + badge de la page
+   courante. Le clic change de page sans passer par la modale.
+   ============================================================ */
+.planche-pages-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+/* Le sélecteur .planche-pages-nav .planche-page-nav-btn a une
+   spécificité de 0,2,0 (2 classes) : il gagne face à la règle
+   globale .planche-tools button (0,1,1) qui imposait 44×44.
+   Sans ce préfixe, la taille des flèches était écrasée. */
+.planche-pages-nav .planche-page-nav-btn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--fg, #1e1e2e);
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.planche-page-nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 1);
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+.planche-page-nav-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.planche-page-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ============================================================
+   Tiroir "Sélection" (colonne gauche) :
+   deux boutons côte à côte — sélection simple et multi-select.
+   Les boutons héritent de .planche-tools button (44×44) pour
+   rester cohérents avec les autres outils de la colonne gauche.
+   ============================================================ */
+.planche-selection-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+/* État "mode actif". La double règle (avec et sans :hover) garantit
+   que le fond jaune reste visible même au survol, sinon
+   .planche-tools button:hover (#e4e4e8) reprendrait le dessus
+   par spécificité une fois l'utilisateur sur le bouton. */
+.planche-tools .planche-select-tool-btn.active,
+.planche-tools .planche-select-tool-btn.active:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* ============================================================
+   Boutons de mode "Poser" / "Dessiner" (sous les formes de case)
+   ============================================================ */
+.planche-case-mode-buttons {
+  display: flex;
+  gap: 6px;
+  padding: 4px 0 2px 0;
+  justify-content: center;
+}
+
+/* Le préfixe .planche-tools est indispensable : sans lui, la
+   règle globale `.planche-tools button` (44×44, font-size 20)
+   gagne par spécificité et écrase nos dimensions → texte énorme
+   qui déborde. Avec le préfixe, on passe à 0,2,0 et on gagne. */
+.planche-tools .planche-case-mode-btn {
+  flex: 1;
+  max-width: 78px;
+  width: auto;
+  height: 28px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.planche-tools .planche-case-mode-btn:hover {
+  background: #e4e4e8;
+}
+
+/* Mode actif = jaune d'accent. La double déclaration (avec et sans
+   :hover) garantit que le jaune reste visible même au survol,
+   sinon .planche-case-mode-btn:hover (#e4e4e8) reprendrait le
+   dessus à cause de la cascade. */
+.planche-tools .planche-case-mode-btn.active,
+.planche-tools .planche-case-mode-btn.active:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* ============================================================
+   Icône SVG du bouton "Prévisualiser / exporter" (topbar Planche)
+   Taille alignée sur les autres icônes de la topbar (voir les
+   <svg width="20" height="20"> des boutons undo/redo/lock).
+   display:block supprime le gap de baseline que les navigateurs
+   ajoutent sous les <img> inline (sinon le bouton paraît 2px
+   plus haut que nécessaire).
+   ============================================================ */
+.planche-topbar-center .planche-topbar-icon {
+  width: 20px;
+  height: 20px;/* ============================================================
+   Bouton "Modèles" (panneau Propriétés, entre Format et Guides)
+   Le bouton porte la classe .planche-drawer-header : il hérite
+   donc de l'apparence des en-têtes de tiroir (fond, texte,
+   padding, hover). On ne redéfinit QUE ce qui doit différer :
+     - l'espacement vertical (pour le séparer des tiroirs voisins)
+     - la taille de l'image de l'icône (intégrée dans
+       .planche-drawer-icon comme les autres headers)
+   ============================================================ */
+.planche-templates-btn {
+  width: 100%;
+  margin: 6px 0;
+  /* Les headers de tiroir sont en #f8f8fa, ce qui se perd dans le
+     fond blanc du panneau quand le bouton est isolé. On force un
+     gris un peu plus soutenu pour qu'il ressemble à un vrai bouton. */
+  background: #eef0f5;
+  /* Bordure complète (au lieu de border-bottom héritée) pour qu'il
+     soit perçu comme un bloc bouton autonome, pas un header. */
+  border: 1px solid #e4e4e8;
+  border-radius: 4px;
+}
+
+.planche-templates-btn:hover {
+  background: #e4e4e8;
+}
+
+.planche-templates-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+  display: block;
+}
+
+/* ============================================================
+   Bouton "Modèles" (panneau Propriétés, entre Format et Guides)
+   Bouton autonome, sans dépendance à .planche-drawer-header :
+   fond gris visible, bordure complète, coins arrondis. Sans ça,
+   le fond #f8f8fa des headers rendait le bouton invisible sur
+   le panneau blanc. Style aligné sur .planche-drawer-header mais
+   avec un fond plus marqué pour qu'il ressemble à un bouton.
+   ============================================================ */
+.planche-templates-btn {
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px 10px;
+  background: #eef0f5;
+  color: #1e1e2e;
+  border: 1px solid #e4e4e8;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: left;
+  font-family: system-ui, sans-serif;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.planche-templates-btn:hover {
+  background: #e4e4e8;
+  border-color: #d0d0d8;
+}
+
+.planche-templates-arrow {
+  font-size: 11px;
+  width: 12px;
+  display: inline-block;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.planche-templates-title {
+  flex: 1;
+}
+
+.planche-templates-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.planche-templates-icon img {
+  width: 18px;
+  height: 18px;
+  display: block;
+}

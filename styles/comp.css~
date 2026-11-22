@@ -1,0 +1,2717 @@
+/* ============================================================
+   comp.css
+   ============================================================ */
+
+.comp-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 12px;
+  position: relative;
+}
+
+/* ============================================================
+   Barre du haut (zoom) — style aligné sur Planche :
+   fond sombre translucide, boutons blancs 24×24, label blanc.
+   ============================================================ */
+
+.comp-topbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: #4a4545;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  flex-shrink: 0;
+  width: fit-content;
+  /* Centrage dans le conteneur parent (comp-root flex column) */
+  margin: 0 auto;
+  opacity: 0.7;
+  transition: opacity 0.25s;
+}
+
+.comp-topbar:hover {
+  opacity: 1;
+}
+
+/* Tous les boutons de la barre : blancs sur fond sombre,
+   compacts (24×24), bordure noire, comme dans Planche. */
+.comp-topbar button {
+  padding: 2px 6px;
+  min-width: 24px;
+  height: 24px;
+  font-size: 12px;
+  background: #ffffff;
+  color: #1e1e2e;
+  border: 1px solid #000000;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.comp-topbar button:hover {
+  background: #f5f5f5;
+}
+
+/* Label 100 % : blanc sur fond sombre, taille alignée sur Planche. */
+.comp-topbar .comp-zoom-label {
+  font-size: 11px;
+  min-width: 44px;
+  text-align: center;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Slider custom : 100 px de large (mêmes dimensions que Planche).
+   Pas d'opacité propre : c'est la barre parente qui la porte à 0.7.
+   (Sinon, les opacités se cumuleraient : 0.7 × 0.7 = 0.49.) */
+.comp-topbar .comp-zoom-slider {
+  width: 100px;
+  flex-shrink: 0;
+}
+
+/* ---------- Bouton Annuler flottant (hors barre, à droite) ---------- */
+.comp-undo-float {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+  z-index: 50;
+}
+
+.comp-undo-float:hover:not(:disabled) {
+  background: #e4e4e8;
+}
+
+.comp-undo-float:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Corps ---------- */
+.comp-body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 260px;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- Colonne gauche : outils de dessin ---------- */
+.comp-tools-col {
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+/* ---------- Bouton "Importer une image" (colonne gauche) ---------- */
+.comp-import-image-btn {
+  width: 100%;
+  padding: 12px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #3b82f6;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s, transform 0.1s;
+  margin-bottom: 10px;
+}
+
+.comp-import-image-btn:hover {
+  background: #2563eb;
+}
+
+.comp-import-image-btn:active {
+  transform: scale(0.98);
+}
+
+.comp-import-image-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.comp-tools-title {
+  font-size: 12px;
+  color: #4a4a55;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.comp-tools-hint {
+  font-size: 11px;
+  color: #888;
+  font-style: italic;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.comp-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.comp-tools-grid button {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  font-size: 22px;
+  line-height: 1;
+  background-color: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comp-tools-grid button:hover:not(:disabled) {
+  background-color: #e4e4e8;
+}
+
+.comp-tools-grid button.active {
+  background-color: #3b82f6;
+  color: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+.comp-tools-grid button:disabled,
+.comp-tools-grid button.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.comp-tools-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #ececef;
+}
+
+.comp-tools-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.comp-tools-row label {
+  flex: 1;
+  color: #4a4a55;
+}
+
+.comp-tools-row input[type="color"] {
+  width: 36px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid #dcdce0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.comp-tools-row input[type="number"] {
+  width: 54px;
+  padding: 3px 6px;
+  font-size: 12px;
+  border: 1px solid #dcdce0;
+  border-radius: 4px;
+}
+
+/* ---------- Colonne centre : scène ---------- */
+.comp-stage-col {
+  background: #e8e8ec;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+}
+
+.comp-stage {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+  transform-origin: top left;
+}
+
+.comp-stage svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+
+.comp-stage-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #aaa;
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* ---------- Colonne droite : calques + propriétés ---------- */
+.comp-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.comp-panel {
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.comp-panel h3 {
+  font-size: 12px;
+  margin-bottom: 10px;
+  color: #4a4a55;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- Liste des calques ---------- */
+.comp-layers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.comp-layer-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #f8f8fa;
+  border: 1px solid #ececef;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  font-size: 13px;
+}
+
+/* Calque image : gris sombre, texte blanc */
+.comp-layer-item.image {
+  background: #3a3a44;
+  border-color: #2a2a33;
+  color: #ffffff;
+}
+
+.comp-layer-item.image.active {
+  background: #1e1e2e;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.comp-layer-item.image:hover:not(.active) {
+  background: #474753;
+  color: #ffffff;
+}
+
+/* Calque dessin : jaune clair */
+.comp-layer-item.drawing {
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.comp-layer-item.drawing.active {
+  background: #fde68a;
+  border-color: #f59e0b;
+}
+
+.comp-layer-item.drawing:hover:not(.active) {
+  background: #fef9e0;
+}
+
+.comp-layer-item:hover {
+  background: #eef0f5;
+}
+
+.comp-layer-item.active {
+  background: #dbeafe;
+  border-color: #3b82f6;
+}
+
+/* (rond de sélection supprimé — la sélection se fait par clic sur le nom) */
+
+.comp-layer-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.comp-layer-name:hover {
+  background: #e4e4e8;
+}
+
+.comp-layer-item.active .comp-layer-name {
+  background: rgba(59, 130, 246, 0.15);
+  font-weight: 600;
+}
+
+/* Boutons sur fond sombre (calques image) */
+.comp-layer-item.image .comp-layer-eye,
+.comp-layer-item.image .comp-layer-arrow {
+  color: #cdd6f4;
+}
+
+.comp-layer-item.image .comp-layer-eye:hover,
+.comp-layer-item.image .comp-layer-arrow:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* Nom de calque sur fond sombre (calques image) */
+.comp-layer-item.image .comp-layer-name:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.comp-layer-item.image.active .comp-layer-name {
+  background: rgba(59, 130, 246, 0.35);
+  color: #ffffff;
+}
+
+.comp-layer-item.hidden .comp-layer-name {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.comp-layer-eye,
+.comp-layer-order {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.comp-layer-eye:hover,
+.comp-layer-order:hover:not(:disabled) {
+  background: #dcdce0;
+  color: #1e1e2e;
+}
+
+.comp-layer-order:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.comp-layer-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* ---------- Boutons du panneau calques ---------- */
+.comp-panel-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.comp-panel-actions button {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 12px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.comp-panel-actions button:hover { background: #e4e4e8; }
+
+/* ---------- Message vide ---------- */
+.comp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 14px;
+  color: #888;
+  font-style: italic;
+  text-align: center;
+  padding: 40px;
+}
+
+/* ============================================================
+   Modal d'ajout d'image
+   ============================================================ */
+
+.comp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comp-modal {
+  background: #ffffff;
+  border-radius: 10px;
+  width: 80vw;
+  max-width: 900px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.comp-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ececef;
+}
+
+.comp-modal-header h3 {
+  font-size: 15px;
+  color: #1e1e2e;
+}
+
+.comp-modal-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.comp-modal-close:hover {
+  background: #e4e4e8;
+}
+
+.comp-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.comp-modal-empty {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  font-style: italic;
+  padding: 40px;
+}
+
+.comp-modal-category {
+  margin-bottom: 16px;
+}
+
+.comp-modal-category h4 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #4a4a55;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #ececef;
+}
+
+.comp-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+.comp-modal-item {
+  background: #f8f8fa;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comp-modal-item:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+}
+
+.comp-modal-item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ============================================================
+   Objets dans la scène
+   ============================================================ */
+
+.comp-obj-g {
+  cursor: move;
+}
+
+.comp-obj-image {
+  display: block;
+  pointer-events: none;
+}
+
+.comp-obj-handle {
+  fill: #ffffff;
+  stroke: #3b82f6;
+  stroke-width: 2;
+  cursor: nwse-resize;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+}
+
+.comp-obj-handle[data-handle="nw"] { cursor: nwse-resize; }
+.comp-obj-handle[data-handle="ne"] { cursor: nesw-resize; }
+.comp-obj-handle[data-handle="sw"] { cursor: nesw-resize; }
+.comp-obj-handle[data-handle="se"] { cursor: nwse-resize; }
+
+/* ============================================================
+   Menu d'ajout de calque
+   ============================================================ */
+
+.comp-add-menu {
+  position: absolute;
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 4px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.comp-add-menu button {
+  padding: 6px 12px;
+  font-size: 13px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.comp-add-menu button:hover {
+  background: #eef0f5;
+}
+
+/* ============================================================
+   Curseurs (mode gomme, mode dessin)
+   ============================================================ */
+
+.comp-stage.draw-mode {
+  cursor: crosshair;
+}
+
+.comp-stage.erase-mode {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='4' y='8' width='16' height='10' rx='1' fill='%23f8c8d4' stroke='%23333' stroke-width='1.5'/><rect x='4' y='8' width='16' height='3' fill='%23e8a8b4' stroke='%23333' stroke-width='1.5'/></svg>") 12 12, crosshair;
+}
+
+/* Mode gomme : les objets ne captent plus la souris */
+.comp-stage svg.eraser-active .comp-obj-g,
+.comp-stage svg.eraser-active .comp-obj-g * {
+  pointer-events: none !important;
+}
+
+/* Mode dessin : les objets ne captent plus la souris */
+.comp-stage svg.drawing-active .comp-obj-g,
+.comp-stage svg.drawing-active .comp-obj-g * {
+  pointer-events: none !important;
+}
+
+/* Survol en mode gomme : on force le contour en gris clair */
+.comp-obj-g.hover-erase path,
+.comp-obj-g.hover-erase rect,
+.comp-obj-g.hover-erase ellipse,
+.comp-obj-g.hover-erase line {
+  stroke: #b0b0b8 !important;
+  transition: stroke 0.1s;
+}
+
+.comp-obj-g.hover-erase image {
+  filter: brightness(1.6) saturate(0.5);
+  transition: filter 0.1s;
+}
+
+/* Regroupe valeur + bouton ↺ en bout de piste */
+.comp-props-content .prop-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.comp-props-content .prop-row .unit {
+  order: 10;
+}
+
+.comp-props-content .prop-row .comp-reset {
+  order: 9;
+}
+
+.comp-props-content .prop-row input[type="range"] {
+  order: 5;
+  flex: 1;
+  min-width: 0;
+}
+
+.comp-props-content .prop-row label {
+  order: 1;
+  min-width: 20px;
+  font-size: 13px;
+  text-align: center;
+}
+/* Sélecteurs de couleur compacts */
+.comp-props-content .prop-row input[type="color"] {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #dcdce0;
+  border-radius: 4px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+/* Boutons (flip, etc.) compacts */
+.comp-props-content .prop-row button {
+  padding: 4px 8px;
+  font-size: 12px;
+  min-width: auto;
+}
+/* ============================================================
+   Mode sculpture : sommets
+   ============================================================ */
+
+.comp-vertex {
+  fill: #3b82f6;
+  stroke: #ffffff;
+  stroke-width: 2;
+  cursor: grab;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+}
+
+.comp-vertex:hover {
+  fill: #2563eb;
+  cursor: grab;
+}
+
+/* ============================================================
+   Mode sculpture : curseur "+" d'ajout de point
+   ============================================================ */
+
+.comp-add-point-cursor {
+  fill: rgba(59, 130, 246, 0.35);
+  stroke: #3b82f6;
+  stroke-width: 1.5;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.comp-add-point-plus {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+
+/* ============================================================
+   Mode sculpture : curseur "+" d'ajout de point
+   ============================================================ */
+
+.comp-add-point-cursor {
+  fill: rgba(59, 130, 246, 0.35);
+  stroke: #3b82f6;
+  stroke-width: 1.5;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.comp-add-point-plus {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ============================================================
+   Icône du bouton Gomme (réutilise le SVG du curseur)
+   ============================================================ */
+
+.comp-tool-eraser {
+  background-image: url("/assets/gomme.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 22px 22px;
+}
+
+/* Quand le bouton Gomme est actif, on veut que le fond bleu
+   reste visible derrière l'icône : on ajuste la couleur de fond. */
+.comp-tools-grid button.comp-tool-eraser.active {
+  background-color: #3b82f6;
+  background-blend-mode: normal;
+}
+
+/* ============================================================
+   Flèche de dépliage des calques
+   ============================================================ */
+
+.comp-layer-arrow {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  border-radius: 3px;
+  font-size: 9px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.comp-layer-arrow:hover {
+  background: #dcdce0;
+  color: #1e1e2e;
+}
+
+/* ============================================================
+   Liste des objets d'un calque déplié
+   ============================================================ */
+
+.comp-layer-objects {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 6px 24px;
+  padding: 4px 0 4px 8px;
+  border-left: 2px solid #e4e4e8;
+}
+
+.comp-layer-objects-empty {
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #aaa;
+  font-style: italic;
+}
+
+.comp-layer-obj {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #4a4a55;
+  transition: background 0.15s, color 0.15s;
+}
+
+.comp-layer-obj:hover {
+  background: #eef0f5;
+  color: #1e1e2e;
+}
+
+.comp-layer-obj.selected {
+  background: #dbeafe;
+  color: #1e1e2e;
+  font-weight: 600;
+}
+
+.comp-layer-obj-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  width: 16px;
+  text-align: center;
+}
+
+.comp-layer-obj-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================
+   Drag & drop des objets de calque
+   ============================================================ */
+
+/* ============================================================
+   Drag & drop des objets de calque
+   ============================================================ */
+
+/* Objet source dans la liste pendant le drag : fantôme à 45 %.
+   La ghost qui suit le curseur est un CLONE de cet élément, avec
+   opacity: 0.5 (gérée en JS via setDragImage — voir comp.js). */
+.comp-layer-obj.dragging-obj {
+  opacity: 0.45;
+}
+
+/* Ligne d'insertion : blanche pure, 3 px. */
+.comp-layer-obj.drop-above-obj {
+  box-shadow: inset 0 3px 0 0 #ffffff;
+}
+
+.comp-layer-obj.drop-below-obj {
+  box-shadow: inset 0 -3px 0 0 #ffffff;
+}
+
+.comp-layer-obj {
+  cursor: grab;
+}
+
+.comp-layer-obj:active {
+  cursor: grabbing;
+}
+
+/* Aperçu de la polyligne en cours */
+.comp-polyline-preview {
+  pointer-events: none;
+}
+
+.comp-polyline-preview-line {
+  pointer-events: none;
+}
+
+.comp-polyline-dot {
+  pointer-events: none;
+}
+
+/* ============================================================
+   Icône du bouton Polyligne
+   ============================================================ */
+
+.comp-tool-polyline {
+  background-image: url("/assets/polyligne.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 22px 22px;
+}
+
+/* ============================================================
+   Fenêtre "Fermer la forme ?" (polyligne)
+   ============================================================ */
+
+.comp-polyline-close-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comp-polyline-close-box {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  max-width: 320px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.comp-polyline-close-box p {
+  font-size: 15px;
+  color: #1e1e2e;
+  margin: 0;
+  text-align: center;
+}
+
+.comp-polyline-close-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.comp-polyline-close-actions button {
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.comp-polyline-close-actions button[data-action="cancel"] {
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+}
+
+.comp-polyline-close-actions button[data-action="cancel"]:hover {
+  background: #e4e4e8;
+}
+
+.comp-polyline-close-actions button.primary {
+  background: #3b82f6;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+}
+
+.comp-polyline-close-actions button.primary:hover {
+  background: #2563eb;
+}
+
+/* ============================================================
+   Bouton "＋" pour importer une image dans un calque image
+   ============================================================ */
+
+.comp-layer-add-image {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.comp-layer-add-image:hover {
+  background: #dc2626;
+}
+/* Bouton Ajuster : simple bouton texte avec une petite icône ⤢
+   devant. On retire le carré encadré (invisible sur fond blanc). */
+.comp-topbar .comp-zoom-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.comp-topbar .comp-zoom-fit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+}
+/* Poignée d'ouverture d'arc (ellipse) */
+.comp-arc-handle {
+  fill: #facc15;
+  stroke: #ffffff;
+  stroke-width: 2;
+  cursor: grab;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.1s;
+}
+.comp-arc-handle-start {
+  fill: #38bdf8;   /* bleu ciel pour le point de départ */
+}
+.comp-arc-handle-start:hover {
+  fill: #0ea5e9;
+}
+.comp-arc-handle:hover {
+  fill: #eab308;
+  cursor: grab;
+}
+/* ============================================================
+   Section Bulles (sous les outils de dessin)
+   ============================================================ */
+
+.comp-bubbles-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #ececef;
+}
+
+.comp-bubbles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.comp-bubbles-grid button {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  font-size: 22px;
+  line-height: 1;
+  background-color: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comp-bubbles-grid button:hover:not(:disabled) {
+  background-color: #e4e4e8;
+}
+
+.comp-bubbles-grid button:disabled,
+.comp-bubbles-grid button.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+/* Textarea d'édition du texte d'une bulle */
+.comp-bubble-text-edit {
+  font-family: system-ui, sans-serif;
+  resize: none;
+}
+
+/* ============================================================
+   Bouton "Éditer le texte" (bulles) — fond blanc, bordure noire
+   ============================================================ */
+
+.comp-bub-edit-text-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #1e1e2e;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1e1e2e;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.comp-bub-edit-text-btn:hover:not(:disabled) {
+  background: #f0f0f3;
+}
+
+.comp-bub-edit-text-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.comp-bub-edit-text-btn img {
+  width: 18px;
+  height: 18px;
+  display: block;
+  pointer-events: none;
+  object-fit: contain;
+  /* Force l'icône en noir pur, quelle que soit sa couleur d'origine */
+  filter: brightness(0);
+}
+/* Poignée de queue (phylactère) */
+.comp-bubble-tail-handle {
+  fill: #f97316;
+  stroke: #ffffff;
+  stroke-width: 2;
+  cursor: grab;
+  pointer-events: all;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.1s;
+}
+
+.comp-bubble-tail-handle:hover {
+  fill: #ea580c;
+  cursor: grab;
+  }
+  .comp-props-content .prop-row select {
+  max-width: 140px;
+}
+/* ============================================================
+   Bouton cadenas de la case (barre du haut)
+   ============================================================ */
+.comp-topbar .comp-case-lock {
+  margin-left: 8px;
+  font-size: 16px;
+  padding: 4px 10px;
+}
+
+.comp-topbar .comp-case-lock.locked {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+/* ============================================================
+   Bouton contexte (voir les autres cases en arrière-plan)
+   ============================================================ */
+
+/* Bouton Contexte (👁) : hérite du style bouton commun de la barre.
+   On ajuste juste la taille d'emoji (16px sur 24 de haut = serré). */
+.comp-topbar .comp-context-btn {
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+/* État actif : inversion (fond jaune comme les onglets, texte noir),
+   cohérente avec l'esthétique des autres actifs de l'appli. */
+.comp-topbar .comp-context-btn.active {
+  background: #facc15;
+  border-color: #b8940a;
+  color: #1e1e2e;
+}
+
+/* ============================================================
+   Œil de visibilité par objet (liste dépliée des calques)
+   ============================================================ */
+
+.comp-layer-obj-eye {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.comp-layer-obj:hover .comp-layer-obj-eye {
+  opacity: 1;
+  background: #e4e4e8;
+}
+
+.comp-layer-obj-eye:hover {
+  background: #dcdce0 !important;
+}
+
+/* Objet caché : ligne grisée + libellé barré */
+.comp-layer-obj.hidden-obj {
+  opacity: 0.5;
+}
+
+.comp-layer-obj.hidden-obj .comp-layer-obj-label {
+  text-decoration: line-through;
+}
+
+/* ============================================================
+   Rangée Sélection + Importer image (en haut de la colonne gauche)
+   ============================================================ */
+
+.comp-top-tools-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+/* Style commun aux 3 boutons d'outils */
+.comp-tools-col .comp-tool-select,
+.comp-tools-col .comp-tool-multiselect,
+.comp-tools-col .comp-tool-import {
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  min-height: 56px;
+  box-sizing: border-box;
+}
+
+/* Dans la rangée : Sélection + Multi-select partagent la largeur */
+.comp-tools-col .comp-top-tools-row .comp-tool-select,
+.comp-tools-col .comp-top-tools-row .comp-tool-multiselect {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Le bouton +Image, hors rangée, prend toute la largeur */
+.comp-tools-col .comp-tool-import {
+  width: 100%;
+}
+
+/* ---- Sélection (fond blanc, icône noire) ---- */
+.comp-tools-col .comp-tool-select {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #dcdce0;
+}
+
+.comp-tools-col .comp-tool-select:hover {
+  background: #f8f8fa;
+}
+
+.comp-tools-col .comp-tool-select.active {
+  background: #eff6ff;
+  color: #000000;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+/* ---- Multi-select (fond blanc, comme Sélection) ---- */
+.comp-tools-col .comp-tool-multiselect {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #dcdce0;
+}
+
+.comp-tools-col .comp-tool-multiselect:hover {
+  background: #f8f8fa;
+}
+
+/* État actif : bleu clair pour signaler que le mode est armé */
+.comp-tools-col .comp-tool-multiselect.active {
+  background: #eff6ff;
+  color: #000000;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+/* ---- +Image (fond anthracite, cohérent avec Bibliothèque) ---- */
+.comp-tools-col .comp-tool-import {
+  background: #2e2e38;
+  color: #ffffff;
+  border: 1px solid #1e1e2e;
+}
+
+.comp-tools-col .comp-tool-import:hover {
+  background: #3a3a44;
+}
+
+/* ---- Icônes et libellés ---- */
+.comp-tool-select-icon,
+.comp-tool-multiselect-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.comp-tool-select-label,
+.comp-tool-multiselect-label,
+.comp-tool-import-label {
+  font-size: 11px;
+  letter-spacing: 0.2px;
+}
+
+/* L'icône du bouton +Image : SVG icon-import-image forcé en blanc,
+   car l'icône d'origine est blanche (faite pour le header sombre).
+   Le brightness(0) + invert(1) garantit qu'elle reste bien visible
+   sur le fond bleu du bouton. */
+.comp-tool-import-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  pointer-events: none;
+}
+
+/* ============================================================
+   Tiroirs (drawers) : en-tête cliquable + corps repliable
+   ============================================================ */
+
+.comp-drawer {
+  margin-top: 8px;
+  border: 1px solid #e4e4e8;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.comp-drawer-header {
+  width: 100%;
+  padding: 8px 10px;
+  background: #f8f8fa;
+  color: #1e1e2e;
+  border: none;
+  border-bottom: 1px solid #e4e4e8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: background 0.15s;
+  text-align: left;
+}
+
+.comp-drawer-header:hover {
+  background: #eef0f5;
+}
+
+.comp-drawer-arrow {
+  display: inline-block;
+  font-size: 10px;
+  transition: transform 0.15s;
+  /* Rotation à 90° quand le tiroir est ouvert (▼ → ▶) */
+}
+
+.comp-drawer.closed .comp-drawer-arrow {
+  transform: rotate(-90deg);
+}
+
+.comp-drawer-title {
+  flex: 1;
+}
+
+.comp-drawer-body {
+  padding: 10px;
+  max-height: 2000px;
+  overflow: hidden;
+  transition: max-height 0.2s ease-out, padding 0.2s ease-out;
+}
+
+.comp-drawer.closed .comp-drawer-body {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   Repli/dépli animé des colonnes latérales (rideaux)
+   ============================================================ */
+
+/* Wrapper autour de chaque colonne latérale : c'est LUI qui glisse.
+   On anime sa largeur (0 ↔ 200/260px) ET son opacité pour un effet rideau. */
+.comp-left-wrapper,
+.comp-right-wrapper {
+  position: relative;
+  width: auto;
+  overflow: visible;
+  transition: width 0.25s ease-in-out, opacity 0.25s ease-in-out;
+  /* Aligne la colonne interne contre le bord INTÉRIEUR (côté case) */
+  display: flex;
+}
+
+.comp-left-wrapper {
+  justify-content: flex-end;   /* colonne gauche collée à droite */
+}
+
+.comp-right-wrapper {
+  justify-content: flex-start; /* colonne droite collée à gauche */
+}
+
+.comp-left-wrapper,
+.comp-right-wrapper {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.comp-left-wrapper.collapsed,
+.comp-right-wrapper.collapsed {
+  min-width: 0;
+  overflow: visible;
+}
+
+.comp-left-wrapper > .comp-tools-col,
+.comp-right-wrapper > .comp-right-col {
+  width: 100%;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.comp-left-wrapper.collapsed > .comp-tools-col,
+.comp-right-wrapper.collapsed > .comp-right-col {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* État replié : largeur 0, opacité 0 → effet "le rideau disparaît" */
+.comp-left-wrapper.collapsed,
+.comp-right-wrapper.collapsed {
+  width: 0;
+  overflow: visible;
+  /* On n'applique PLUS opacity: 0 ici : le bouton toggle doit rester
+     visible. C'est la colonne interne (.comp-tools-col / .comp-right-col)
+     qui sera rendue transparente séparément. */
+}
+
+/* Colonnes internes : on leur donne un width fixe pour que
+   l'animation de largeur fonctionne même quand le parent se replie. */
+.comp-left-wrapper > .comp-tools-col {
+  width: 200px;
+  min-width: 200px;
+  flex-shrink: 0;   /* empêche l'écrasement quand le wrapper est replié */
+  transition: opacity 0.25s ease-in-out;
+}
+
+.comp-right-wrapper > .comp-right-col {
+  width: 260px;
+  min-width: 260px;
+  flex-shrink: 0;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.comp-left-wrapper.collapsed > .comp-tools-col,
+.comp-right-wrapper.collapsed > .comp-right-col {
+  opacity: 0;
+  pointer-events: none;
+  /* On cache complètement la colonne interne (display: none serait trop
+     brutal pour l'animation). opacity + visibilité font le travail. */
+  visibility: hidden;
+}
+
+/* ============================================================
+   Ajustement de la grille principale pour accueillir les wrappers
+   ============================================================ */
+
+/* La grille doit maintenant considérer nos wrappers au lieu des colonnes
+   directes : on remplace 200px 1fr 260px par auto 1fr auto */
+.comp-root .comp-body {
+  display: grid;
+  grid-template-columns: var(--comp-col1, 200px) var(--comp-col3, 1fr) var(--comp-col2, 260px);
+  transition: grid-template-columns 0.25s ease-out;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ============================================================
+   Tiroirs de la colonne droite (Calques, Propriétés)
+   ============================================================ */
+
+/* Le tiroir en lui-même : cadre léger, coins arrondis.
+   Réutilise la classe .comp-drawer déjà existante pour
+   l'ouverture/fermeture via .closed. */
+.comp-drawer-right {
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+/* Version du corps sans padding (les sous-panneaux gèrent leurs marges) */
+.comp-drawer-body-tight {
+  padding: 5px;
+}
+
+/* En-tête des tiroirs de droite : même style que ceux de gauche,
+   mais avec un fond légèrement différent pour distinguer visuellement
+   les tiroirs « outils » des tiroirs « panneaux ». */
+.comp-drawer-right .comp-drawer-header {
+  background: #fafafa;
+  border-bottom: 1px solid #e4e4e8;
+}
+
+.comp-drawer-right .comp-drawer-header:hover {
+  background: #f0f0f3;
+}
+
+/* Dans un tiroir droit replié, on enlève la bordure du bas
+   pour un rendu plus propre */
+.comp-drawer-right.closed .comp-drawer-header {
+  border-bottom: none;
+}
+
+/* ============================================================
+   Mode sélection multiple (Comp)
+   ============================================================ */
+
+.comp-stage.multi-select-mode {
+  cursor: crosshair;
+}
+
+/* Surbrillance des objets sélectionnés */
+.comp-obj-g.multi-selected {
+  filter: drop-shadow(0 0 4px #3b82f6) drop-shadow(0 0 4px #3b82f6);
+}
+
+/* Bouton toggle dans la topbar */
+.comp-topbar .comp-multi-select-btn {
+  margin-left: 8px;
+  padding: 4px 10px;
+  font-size: 16px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.comp-topbar .comp-multi-select-btn:hover {
+  background: #e4e4e8;
+}
+
+.comp-topbar .comp-multi-select-btn.active {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e40af;
+}
+
+/* Barre flottante en bas de la scène */
+.comp-multi-select-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  border: 1px solid #3b82f6;
+  border-radius: 8px;
+  padding: 8px 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 50;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.comp-multi-select-count {
+  font-weight: 600;
+  color: #1e1e2e;
+}
+
+.comp-multi-select-bar button {
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid #dcdce0;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.comp-multi-select-bar button:hover {
+  background: #e4e4e8;
+}
+
+/* Bouton Supprimer dans la barre multi-select */
+.comp-multi-select-bar button.danger {
+  color: #c0392b;
+  border-color: #f5b7b1;
+}
+
+.comp-multi-select-bar button.danger:hover {
+  background: #ffe5e5;
+  border-color: #c0392b;
+}
+
+.comp-multi-select-bar button.danger:hover {
+  background: #ffe5e5;
+  border-color: #c0392b;
+}
+
+/* ============================================================
+   Tiroir Actions : rangée de 4 boutons côte à côte
+   ============================================================ */
+
+/* Le prop-row du tiroir Actions doit être un flex container
+   pour que les 4 boutons (qui ont flex:1 en inline) s'alignent
+   horizontalement au lieu de s'empiler (ils sont block-level
+   à cause de leur display:flex interne). */
+.comp-actions-content .prop-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+/* Flash temporaire : le bouton cliqué devient bleu pendant ~280ms.
+   Le !important écrase le background inline (set via le HTML). */
+.comp-actions-content button.comp-action-flash {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+/* ============================================================
+   Icônes des boutons de bulles (tiroir "Bulles")
+   ============================================================ */
+
+.comp-bubble-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  margin: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Si le fond du bouton actif est bleu, l'icône blanche ressort bien.
+   Sur fond clair (bouton normal), on garde la couleur d'origine
+   de l'icône. */
+   
+ /* ============================================================
+   THÈME WONTON SOUP — Surcharges pour le module Comp
+   Couvre : topbar, panneaux (gauche/centre/droite), tiroirs,
+   boutons, modales, champs.
+   Le stage (.comp-stage) reste BLANC : c'est la "page" en cours
+   d'édition, comme la page A4 de Planche.
+   Réversible : supprimer ce bloc restaure l'ancien rendu.
+   ============================================================ */
+
+/* --- Topbar (harmonisation avec Planche) --- */
+.comp-topbar {
+  background: var(--bg-window-alt);
+  border-color: var(--deco-focus);
+}
+
+.comp-topbar button {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-topbar button:hover {
+  background: var(--bg-button);
+}
+
+.comp-topbar .comp-zoom-label {
+  color: var(--fg-normal);
+}
+
+/* Slider custom dans la topbar Comp */
+.comp-topbar .custom-slider-track {
+  background: var(--bg-button);
+}
+
+.comp-topbar .custom-slider-fill {
+  background: var(--accent);
+}
+
+.comp-topbar .custom-slider-thumb {
+  background: var(--bg-window-alt);
+  border-color: var(--accent);
+}
+
+.comp-topbar .comp-context-btn.active {
+  background: var(--accent);
+  border-color: var(--accent-end);
+  color: var(--accent-text);
+}
+
+/* --- Bouton Annuler flottant --- */
+.comp-undo-float {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-undo-float:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* --- Colonne gauche : outils --- */
+.comp-tools-col {
+  background: var(--accent-panel);
+  border-color: var(--deco-focus);
+}
+
+.comp-tools-title,
+.comp-tools-hint {
+  color: var(--fg-inactive);
+}
+
+/* Boutons Sélection / Mult. / Importer */
+.comp-tools-col .comp-tool-select,
+.comp-tools-col .comp-tool-multiselect,
+.comp-tools-col .comp-tool-import {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-tools-col .comp-tool-select:hover,
+.comp-tools-col .comp-tool-multiselect:hover,
+.comp-tools-col .comp-tool-import:hover {
+  background: var(--bg-button);
+}
+
+.comp-tools-col .comp-tool-select.active,
+.comp-tools-col .comp-tool-multiselect.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Boutons de dessin (grille 3×3) */
+.comp-tools-grid button {
+  background-color: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-tools-grid button:hover:not(:disabled) {
+  background-color: var(--bg-button);
+}
+
+.comp-tools-grid button.active {
+  background-color: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* --- Viewport central (stage) --- */
+.comp-stage-col {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+/* .comp-stage reste BLANC : c'est la page en cours d'édition. */
+
+/* --- Colonne droite : drawers --- */
+.comp-drawer {
+  background: var(--accent-panel);
+  border-color: var(--deco-focus);
+}
+
+.comp-drawer-header {
+  background: var(--bg-window-alt);
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+.comp-drawer-header:hover {
+  background: var(--bg-window);
+}
+
+.comp-drawer-arrow {
+  color: var(--fg-inactive);
+}
+
+.comp-drawer-right {
+  border-color: var(--deco-focus);
+}
+
+/* --- Liste des calques --- */
+.comp-layer-item {
+  background: var(--bg-window-alt);
+  border-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+.comp-layer-item:hover {
+  background: var(--bg-window);
+}
+
+.comp-layer-item.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.comp-layer-item.active .comp-layer-name {
+  background: rgba(0, 0, 0, 0.15);
+  color: var(--accent-text);
+}
+
+.comp-layer-item.drawing {
+  background: var(--bg-button-alt);
+  border-color: var(--deco-focus);
+}
+
+.comp-layer-item.drawing.active {
+  background: var(--accent);
+  border-color: var(--accent-end);
+}
+
+.comp-layer-item.image {
+  background: var(--bg-button);
+  border-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+.comp-layer-item.image.active {
+  background: var(--accent);
+  border-color: var(--accent-end);
+  color: var(--accent-text);
+}
+
+.comp-layer-name {
+  color: inherit;
+}
+
+.comp-layer-eye,
+.comp-layer-arrow,
+.comp-layer-icon,
+.comp-layer-order {
+  color: var(--fg-inactive);
+}
+
+.comp-layer-eye:hover,
+.comp-layer-arrow:hover {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+}
+
+/* Objets dans un calque déplié */
+.comp-layer-obj {
+  color: var(--fg-inactive);
+}
+
+.comp-layer-obj:hover {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+}
+
+.comp-layer-obj.selected {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Boutons Ajouter / Supprimer du panneau calques */
+.comp-panel-actions button {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-panel-actions button:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* --- Boutons inline (fond clair #f0f0f3 ou similaire) ---
+   Beaucoup de boutons dans Comp sont générés avec des styles
+   en dur dans comp.js (Actions, Retoucher, Ajuster, etc.).
+   On les écrase avec !important. */
+#space-comp button[style*="background:#f0f0f3"],
+#space-comp button[style*="background: #f0f0f3"],
+#space-comp button[style*="background:#f8f8fa"],
+#space-comp button[style*="background:#e8e8ec"],
+#space-comp button[style*="background:#e2e8f0"],
+#space-comp button[style*="background:#cbd5e1"],
+#space-comp button[style*="background:#fafafa"] {
+  background: var(--bg-button-alt) !important;
+  color: var(--fg-normal) !important;
+  border-color: var(--deco-focus) !important;
+}
+
+#space-comp button[style*="background:#f0f0f3"]:hover:not(:disabled),
+#space-comp button[style*="background:#f8f8fa"]:hover:not(:disabled),
+#space-comp button[style*="background:#fafafa"]:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+/* Boutons inline avec fond bleu (#3b82f6) : passent en accent */
+#space-comp button[style*="background:#3b82f6"],
+#space-comp button[style*="background:#dbeafe"],
+#space-comp button[style*="background:#eff6ff"] {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+/* Flash du bouton "Copier" (Actions) : la classe .comp-action-flash
+   utilise #3b82f6 en !important, on la réécrit pour l'accent. */
+#space-comp .comp-actions-content button.comp-action-flash {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+/* --- Champs de saisie dans les panneaux Propriétés --- */
+.comp-props-content .prop-row input,
+.comp-props-content .prop-row select {
+  background: var(--bg-view);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-props-content .prop-row input:focus,
+.comp-props-content .prop-row select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.comp-props-content .prop-row label {
+  color: var(--fg-normal);
+}
+
+.comp-props-content .prop-row .unit {
+  color: var(--fg-inactive);
+}
+
+.comp-props-content .prop-row input[type="color"] {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+.comp-props-content input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* Message "Aucun objet sélectionné" */
+.comp-props-content p[style*="color:#888"],
+.comp-props-content p[style*="color: #888"] {
+  color: var(--fg-inactive) !important;
+}
+
+/* --- Barre de sélection multiple --- */
+.comp-multi-select-bar {
+  background: var(--bg-window-alt);
+  border-color: var(--accent);
+  color: var(--fg-normal);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.comp-multi-select-count {
+  color: var(--fg-normal);
+}
+
+.comp-multi-select-bar button {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-multi-select-bar button:hover {
+  background: var(--bg-button);
+}
+
+.comp-multi-select-bar button.danger {
+  color: var(--fg-negative);
+  border-color: color-mix(in srgb, var(--fg-negative) 50%, var(--deco-focus));
+}
+
+.comp-multi-select-bar button.danger:hover {
+  background: var(--fg-negative);
+  color: #1e1e2e;
+  border-color: var(--fg-negative);
+}
+
+/* --- Modale Bibliothèque (choix d'image) --- */
+.comp-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+}
+
+.comp-modal-header {
+  border-bottom-color: var(--deco-focus);
+}
+
+.comp-modal-header h3 {
+  color: var(--fg-normal);
+}
+
+.comp-modal-close {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-modal-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.comp-modal-empty {
+  color: var(--fg-inactive);
+}
+
+.comp-modal-category h4 {
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+.comp-modal-item {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+.comp-modal-item:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* --- Bouton "Fermer la forme ?" (polyligne) --- */
+.comp-polyline-close-box {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+}
+
+.comp-polyline-close-box p {
+  color: var(--fg-normal);
+}
+
+.comp-polyline-close-actions button[data-action="cancel"] {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.comp-polyline-close-actions button[data-action="cancel"]:hover {
+  background: var(--bg-button);
+}
+
+.comp-polyline-close-actions button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.comp-polyline-close-actions button.primary:hover {
+  filter: brightness(1.1);
+}  
+
+/* ============================================================
+   Correctif Comp — Textes des panneaux Propriétés
+   Beaucoup de textes (titres de section, labels de champs,
+   messages) sont générés dans comp.js avec des couleurs
+   en dur dans l'attribut style (#4a4a55, #888, #1e1e2e).
+   Ces couleurs sont faites pour un fond clair et deviennent
+   illisibles sur fond sombre. On les écrase via des sélecteurs
+   d'attribut + !important.
+   ============================================================ */
+
+/* Gris très foncé (#4a4a55) → gris clair neutre.
+   Utilisé pour les titres de sections ("Bulle ovale",
+   "Émanata : Goutte", "Texte libre", "Tracé (X points)",
+   "Ligne/Rectangle/Ovale", h4 "Réglages", etc.) */
+#space-comp [style*="color:#4a4a55"],
+#space-comp [style*="color: #4a4a55"] {
+  color: var(--fg-normal) !important;
+}
+
+/* Gris moyen (#888) → gris inactif Wonton. */
+#space-comp [style*="color:#888"],
+#space-comp [style*="color: #888"] {
+  color: var(--fg-inactive) !important;
+}
+
+/* Noir absolu (#1e1e2e) → gris clair. Ne PAS toucher aux
+   éléments qui sont sur un fond accent (texte du bouton actif
+   en noir sur jaune) : ils sont dans des boutons/entêtes avec
+   des classes dédiées. On cible donc uniquement les <h4>, <p>,
+   <label>, <span> à style inline. */
+#space-comp h4[style*="color:#1e1e2e"],
+#space-comp h4[style*="color: #1e1e2e"],
+#space-comp p[style*="color:#1e1e2e"],
+#space-comp p[style*="color: #1e1e2e"],
+#space-comp label[style*="color:#1e1e2e"],
+#space-comp label[style*="color: #1e1e2e"],
+#space-comp span[style*="color:#1e1e2e"],
+#space-comp span[style*="color: #1e1e2e"] {
+  color: var(--fg-normal) !important;
+}
+
+/* Certains messages utilisent italic + gris. On garde l'italique
+   mais on éclaircit la couleur. Déjà couvert par les règles
+   ci-dessus car la couleur est #888. */
+
+/* Les <strong> dans les titres doivent ressortir un peu :
+   le texte normal est gris clair, on éclaircit le strong. */
+#space-comp strong {
+  color: var(--fg-active);
+}
+
+/* ============================================================
+   Correctif Comp — En-têtes des tiroirs de droite
+   La règle .comp-drawer-right .comp-drawer-header (deux classes)
+   écrasait ma règle .comp-drawer-header (une classe). On cible
+   donc la même spécificité pour que le fond passe en Wonton.
+   ============================================================ */
+
+.comp-drawer-right .comp-drawer-header {
+  background: var(--bg-window-alt);
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+.comp-drawer-right .comp-drawer-header:hover {
+  background: var(--bg-window);
+}
+
+/* L'état replié du tiroir (bordure du bas) */
+.comp-drawer-right.closed .comp-drawer-header {
+  border-bottom: none;
+}
+
+/* Les flèches ▼ des en-têtes doivent être lisibles aussi */
+.comp-drawer-right .comp-drawer-arrow {
+  color: var(--fg-inactive);
+}
+
+/* ============================================================
+   Toast Comp — feedback des actions (ex : "Case exportée")
+   ============================================================ */
+.comp-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-window-alt);
+  color: var(--fg-normal);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--deco-focus);
+  z-index: 9999;
+  transition: opacity 0.4s;
+}
+.comp-toast.fade-out {
+  opacity: 0;
+}
+
+/* ============================================================
+   Sliders compacts + boutons reset compacts
+   (panneau Réglages des formes dessinées — obj.type === 'shape')
+   ============================================================ */
+
+/* Slider fin avec un petit pouce rond.
+   `appearance: none` est indispensable : sans ça, le navigateur
+   impose son propre pouce (≈18-22 px) et sa taille ignore nos
+   règles ::-webkit-slider-thumb / ::-moz-range-thumb. */
+.comp-props-content .prop-row input[type="range"].comp-slider-sm {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--deco-focus, #dcdce0);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Pouce (Chrome, Edge, Safari) */
+.comp-props-content .prop-row input[type="range"].comp-slider-sm::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent, #3b82f6);
+  border: 1.5px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Pouce (Firefox) */
+.comp-props-content .prop-row input[type="range"].comp-slider-sm::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent, #3b82f6);
+  border: 1.5px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Bouton ↺ compact : carré 20×20, sans padding, centré. */
+.comp-props-content .prop-row button.comp-reset-sm {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Réduction des spinners natifs des <input type="number">
+   (les petites flèches ▲▼ à droite du champ)
+
+   Chrome / Edge / Safari : on peut réduire leur hauteur via
+   ::-webkit-inner-spin-button. On les passe de ~18 px à 12 px,
+   et on baisse leur opacité pour qu'ils restent discrets
+   (opacité remontée au survol pour rester utilisables).
+
+   Firefox : les spinners ne sont pas stylables individuellement.
+   On les cache via `-moz-appearance: textfield` et l'utilisateur
+   peut utiliser les flèches haut/bas du clavier (comportement
+   natif conservé) ou taper la valeur à la main.
+   ============================================================ */
+
+.comp-props-content input[type="number"]::-webkit-inner-spin-button,
+.comp-props-content input[type="number"]::-webkit-outer-spin-button {
+  height: 12px;
+  margin: 0;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.comp-props-content input[type="number"]:hover::-webkit-inner-spin-button,
+.comp-props-content input[type="number"]:hover::-webkit-outer-spin-button {
+  opacity: 1;
+}
+
+/* Firefox : spinners non stylables → on cache (flèches clavier
+   toujours fonctionnelles sur un number input). */
+@supports (-moz-appearance: textfield) {
+  .comp-props-content input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* ============================================================
+   Boutons ▲▼ de réorganisation (calques et objets de calque)
+   ============================================================ */
+
+/* Style commun aux deux types de boutons — compacts, NOIRS pour
+   être bien visibles sur les fonds clairs (calques "drawing" jaunes,
+   objets de calque gris clair). */
+.comp-layer-move,
+.comp-layer-obj-move {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #1e1e2e;
+  cursor: pointer;
+  border-radius: 3px;
+  font-size: 8px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  /* 0.85 : légèrement adouci pour rester une action secondaire,
+     mais assez contrasté pour être immédiatement repérable. */
+  opacity: 0.85;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+
+.comp-layer-move:hover:not(:disabled),
+.comp-layer-obj-move:hover:not(:disabled) {
+  opacity: 1;
+  background: #b8b8c2;
+  color: #000000;
+}
+
+/* État désactivé : flèche grisée claire mais toujours lisible. */
+.comp-layer-move:disabled,
+.comp-layer-obj-move:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Sur les calques "image" (fond anthracite #3a3a44), les flèches
+   noires seraient invisibles → on les passe en blanc cassé, et le
+   hover reste cohérent avec les autres boutons du calque image. */
+.comp-layer-item.image .comp-layer-move {
+  color: #e4e4f0;
+}
+
+.comp-layer-item.image .comp-layer-move:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+/* ============================================================
+   Bouton "+ Image" agrandi (colonne outils gauche, Comp)
+   ============================================================ */
+
+/* Le bouton "Importer une image" passe en disposition HORIZONTALE :
+   label "+ Image" à gauche, icône à droite (agrandie).
+   On utilise row-reverse car le DOM est : [icône] [label].
+   En row-reverse, l'ordre visuel devient : [label] [icône]. */
+.comp-tools-col .comp-tool-import {
+  flex-direction: row-reverse;
+  gap: 10px;
+  padding: 10px 14px;
+  justify-content: center;
+}
+
+/* Icône agrandie (36 px au lieu de 22 px). */
+.comp-tool-import-icon {
+  width: 36px;
+  height: 36px;
+}
+
+/* Label un peu plus grand pour équilibrer avec l'icône. */
+.comp-tool-import-label {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Bouton "Multi-tracé" (tiroir Outils de dessin, colonne gauche)
+   Toggle : quand actif, l'outil de dessin reste sélectionné
+   après chaque tracé au lieu de repasser en mode Sélection.
+   ============================================================ */
+
+.comp-multi-trace-btn {
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--fg-normal);
+  background: var(--bg-button-alt);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  /* Effet relief : ombre solide 2px sous le bouton (bord
+     inférieur épais) + ombre portée douce pour le détachement. */
+  box-shadow:
+    0 2px 0 var(--deco-focus),
+    0 3px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease,
+              background 0.15s ease, color 0.15s ease;
+}
+
+.comp-multi-trace-btn:hover {
+  background: var(--bg-button);
+}
+
+/* État ACTIF : couleur d'accent (suit l'espace courant),
+   relief accentué, léger soulèvement. */
+.comp-multi-trace-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+  box-shadow:
+    0 2px 0 var(--accent-end),
+    0 3px 6px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/* État ENFONCÉ au clic (feedback : le bouton s'enfonce). */
+.comp-multi-trace-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 0 var(--deco-focus),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.comp-multi-trace-btn.active:active {
+  box-shadow:
+    0 1px 0 var(--accent-end),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   Feedback visuel : calque survolé pendant un drag d'objet(s)
+   ============================================================ */
+
+.comp-layer-item.drop-layer-hover {
+  background: color-mix(in srgb, var(--accent) 25%, var(--bg-window-alt)) !important;
+  border-color: var(--accent) !important;
+  border-style: dashed !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent) !important;
+}
+
+/* Sur un calque image (fond sombre), le même traitement
+   reste lisible (accent bleu ardoise dans Comp). */
+.comp-layer-item.image.drop-layer-hover {
+  background: color-mix(in srgb, var(--accent) 40%, var(--bg-button)) !important;
+}
+
+/* ============================================================
+   Compteur de sélection multiple (optionnel, feedback discret)
+   ============================================================ */
+
+/* Quand plusieurs objets sont sélectionnés dans la liste, on peut
+   afficher un petit indicateur. La classe est ajoutée sur le
+   conteneur des calques (à faire côté JS si souhaité plus tard). */
+.comp-layer-item:has(.comp-layer-obj.selected) {
+  /* Rien pour l'instant — placeholder pour extension future. */
+}
+
+/* ============================================================
+   Correctif Wonton — icônes des calques et des objets de calque
+   Le thème Wonton a assombri les fonds des calques, rendant
+   illisibles :
+     - les yeux 👁 / 🚫 (visibilité)
+     - les flèches ▼ ▶ (dépliage)
+     - les boutons ▲ ▼ (monter/descendre)
+   On les passe en blanc pur, avec un hover adapté au fond sombre.
+   ============================================================ */
+
+/* --- Yeux, flèches de tiroir et boutons ▲▼ des CALQUES --- */
+.comp-layer-eye,
+.comp-layer-arrow,
+.comp-layer-move,
+.comp-layer-icon {
+  color: #ffffff !important;
+}
+
+/* --- Yeux et boutons ▲▼ des OBJETS de calque --- */
+.comp-layer-obj-eye,
+.comp-layer-obj-move {
+  color: #ffffff !important;
+}
+
+/* --- Hover : léger fond blanc translucide pour signaler
+       l'interactivité, sans casser la lisibilité. --- */
+.comp-layer-eye:hover,
+.comp-layer-arrow:hover,
+.comp-layer-move:hover:not(:disabled),
+.comp-layer-obj-eye:hover,
+.comp-layer-obj-move:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+/* --- État désactivé : blanc translucide (encore devinable) --- */
+.comp-layer-move:disabled,
+.comp-layer-obj-move:disabled {
+  color: rgba(255, 255, 255, 0.35) !important;
+  background: transparent !important;
+}
+
+/* --- Sur les calques "image" (fond plus sombre), même
+       traitement — le !important ci-dessus l'emporte sur la
+       règle Wonton .comp-layer-item.image .comp-layer-eye. --- */
+
+/* ============================================================
+   Teintes cycliques des calques (4 nuances de bleu)
+
+   Chaque calque "drawing" (créé à la main) alterne entre 4
+   teintes bleues distinctes, pour identifier d'un coup d'œil
+   chaque calque dans la liste. Le cycle est calculé côté JS
+   (attribut data-layer-cycle sur 0..3).
+   ============================================================ */
+
+/* Cycle 0 : bleu ardoise moyen */
+.comp-layer-item.drawing[data-layer-cycle="0"]:not(.active) {
+  background: hsl(210, 32%, 32%);
+  border-color: hsl(210, 32%, 45%);
+}
+
+/* Cycle 1 : bleu un peu plus clair */
+.comp-layer-item.drawing[data-layer-cycle="1"]:not(.active) {
+  background: hsl(210, 38%, 40%);
+  border-color: hsl(210, 38%, 53%);
+}
+
+/* Cycle 2 : bleu légèrement cyan (teinte 200) */
+.comp-layer-item.drawing[data-layer-cycle="2"]:not(.active) {
+  background: hsl(198, 32%, 35%);
+  border-color: hsl(198, 32%, 48%);
+}
+
+/* Cycle 3 : bleu légèrement indigo (teinte 222) */
+.comp-layer-item.drawing[data-layer-cycle="3"]:not(.active) {
+  background: hsl(222, 30%, 38%);
+  border-color: hsl(222, 30%, 51%);
+}
+
+/* Au survol (hors actif) : on éclaircit la teinte de base. */
+.comp-layer-item.drawing[data-layer-cycle="0"]:not(.active):hover {
+  background: hsl(210, 32%, 38%);
+}
+.comp-layer-item.drawing[data-layer-cycle="1"]:not(.active):hover {
+  background: hsl(210, 38%, 46%);
+}
+.comp-layer-item.drawing[data-layer-cycle="2"]:not(.active):hover {
+  background: hsl(198, 32%, 41%);
+}
+.comp-layer-item.drawing[data-layer-cycle="3"]:not(.active):hover {
+  background: hsl(222, 30%, 44%);
+}
+
+/* Un calque ACTIF garde son fond accent (règle Wonton
+   .comp-layer-item.drawing.active), inchangé. Le :not(.active)
+   ci-dessus garantit qu'on ne l'écrase pas. */
+   
+   /* ============================================================
+   Optimisation des chiffres (.unit) dans les réglages d'image
+   ============================================================ */
+.comp-props-content .prop-row .unit {
+  font-size: 11px;
+  min-width: 22px;
+  text-align: right;
+  color: var(--fg-inactive);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Wontonisation de la barre d'outils d'édition de texte (Comp)
+   ============================================================ */
+.comp-text-toolbar {
+  background: var(--bg-window) !important;
+  border-color: var(--deco-focus) !important;
+  color: var(--fg-normal) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+.comp-text-toolbar select,
+.comp-text-toolbar input[type="number"] {
+  background: var(--bg-view) !important;
+  color: var(--fg-normal) !important;
+  border-color: var(--deco-focus) !important;
+}
+
+.comp-text-toolbar button {
+  background: var(--bg-button-alt) !important;
+  color: var(--fg-normal) !important;
+  border-color: var(--deco-focus) !important;
+}
+
+.comp-text-toolbar button:hover {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+.comp-text-toolbar input[type="color"] {
+  background: var(--bg-view) !important;
+  border-color: var(--deco-focus) !important;
+}
+
+.comp-text-toolbar span {
+  color: var(--fg-inactive) !important;
+}
+
+/* ============================================================
+   Wontonisation du bouton "Éditer le texte" (tiroir Outils texte)
+   ============================================================ */
+.comp-bub-edit-text-btn {
+  background: var(--bg-button-alt) !important;
+  color: var(--fg-normal) !important;
+  border-color: var(--deco-focus) !important;
+}
+
+.comp-bub-edit-text-btn:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+/* L'icône crayon passe en blanc sur fond sombre, et en noir au survol (accent) */
+.comp-bub-edit-text-btn img {
+  filter: brightness(0) invert(1) !important;
+}
+
+.comp-bub-edit-text-btn:hover:not(:disabled) img {
+  filter: brightness(0) !important;
+}
+
+/* ============================================================
+   Boutons d'action Image (Wonton)
+   ============================================================ */
+.comp-action-btn {
+  flex: 1;
+  padding: 6px;
+  border: 1px solid var(--deco-focus);
+  border-radius: 4px;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.comp-action-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+.comp-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

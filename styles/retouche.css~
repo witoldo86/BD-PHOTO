@@ -1,0 +1,1927 @@
+/* ============================================================
+   retouche.css
+   ============================================================ */
+
+.retouche-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 12px;
+}
+
+/* (Barre d'outils supprimée : les boutons "Du disque" et "De l'album"
+   sont maintenant dans la colonne de gauche, section Importer.) */
+
+/* ---------- Corps ---------- */
+.retouche-body {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 220px;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- Sidebar ---------- */
+.retouche-sidebar {
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.retouche-tool-section h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #4a4a55;
+  margin-bottom: 8px;
+}
+
+.retouche-tool {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+  margin-bottom: 6px;
+}
+
+.retouche-tool:hover:not(:disabled) {
+  background: #e4e4e8;
+}
+
+.retouche-tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* État actif d'un bouton d'outil (mode en cours) : teinté à la
+   couleur de l'espace (rose accent en Retouche). Signale d'un
+   coup d'œil qu'un outil est "armé" sans avoir à mémoriser quel
+   mode a été cliqué en dernier. */
+.retouche-tool.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+  font-weight: 600;
+}
+
+.retouche-tool.active:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+/* ---------- Scène ---------- */
+.retouche-stage {
+  /* flex: 1 force le stage à prendre tout l'espace disponible
+     dans la colonne centrale (.retouche-center-col). Sans ça,
+     le stage prend la taille de son contenu (l'image) et reste
+     petit même si la fenêtre grandit. Le ResizeObserver ne se
+     déclenche alors jamais, et l'image ne s'adapte pas. */
+  flex: 1;
+  position: relative;
+  background: #e8e8ec;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  overflow: auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 20px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.retouche-stage-empty {
+  font-size: 14px;
+  color: #888;
+  font-style: italic;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.retouche-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  background-image:
+    linear-gradient(45deg, #ccc 25%, transparent 25%),
+    linear-gradient(-45deg, #ccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ccc 75%),
+    linear-gradient(-45deg, transparent 75%, #ccc 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Canvas de travail de la gomme : mêmes styles visuels que
+   l'image (damier, ombre) pour que la transition image ↔ canvas
+   soit invisible à l'œil. */
+.retouche-eraser-canvas {
+  display: block;
+  background-image:
+    linear-gradient(45deg, #ccc 25%, transparent 25%),
+    linear-gradient(-45deg, #ccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ccc 75%),
+    linear-gradient(-45deg, transparent 75%, #ccc 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  /* Empêche le navigateur de déclencher un drag natif sur le canvas */
+  -webkit-user-drag: none;
+  user-drag: none;
+  pointer-events: auto;
+}
+
+/* Options de la gomme (forme + taille + boutons) */
+.retouche-eraser-options {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--deco-focus);
+}
+
+.retouche-eraser-options[hidden] {
+  display: none;
+}
+
+/* ---------- Statut ---------- */
+.retouche-status {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 30, 46, 0.95);
+  color: #cdd6f4;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+}
+
+/* ---------- Panneau d'infos image ---------- */
+/* On n'utilise plus de conteneur horizontal : les infos sont
+   maintenant une liste verticale dans la colonne de droite,
+   sous la section Historique. */
+.retouche-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.retouche-info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.retouche-info-item .label {
+  font-weight: 600;
+  color: var(--fg-inactive, #888);
+  white-space: nowrap;
+}
+
+.retouche-info-item .value {
+  color: var(--fg-normal, #ccc);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: right;
+  word-break: break-all;
+  min-width: 0;
+}
+
+/* ---------- Barre de progression ---------- */
+.retouche-progress {
+  margin-top: 8px;
+}
+
+.retouche-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #e4e4e8;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.retouche-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #3b82f6;
+  border-radius: 3px;
+  transition: width 0.2s;
+}
+
+.retouche-progress-label {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #4a4a55;
+  text-align: center;
+}
+
+/* ---------- Overlay de recadrage ---------- */
+.retouche-crop-overlay {
+  user-select: none;
+}
+
+.retouche-crop-preview {
+  transition: none;
+}
+
+.retouche-crop-handle {
+  transition: none;
+}
+
+/* ---------- Guide "zone visible dans la case" ---------- */
+.retouche-guide-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.retouche-guide-darken {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.retouche-guide-frame {
+  position: absolute;
+  border: 2px dashed #ef4444;
+  box-sizing: border-box;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.retouche-guide-label {
+  position: absolute;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translateY(-22px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.retouche-guide-toggle {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 6px 14px;
+  font-size: 12px;
+  background: #ffffff;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  pointer-events: auto;
+  font-family: system-ui, sans-serif;
+}
+
+.retouche-guide-toggle:hover {
+  background: #f0f0f3;
+}
+
+.retouche-guide-toggle.hidden {
+  background: #f0f0f3;
+  color: #888;
+}
+
+/* ---------- Sliders de réglages ---------- */
+.retouche-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.retouche-slider-row label {
+  width: 76px;
+  color: #4a4a55;
+  flex-shrink: 0;
+}
+
+.retouche-slider-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #3b82f6;
+  cursor: pointer;
+}
+
+.retouche-slider-row input[type="range"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.retouche-slider-value {
+  width: 34px;
+  text-align: right;
+  font-size: 11px;
+  color: #888;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  flex-shrink: 0;
+}
+
+.retouche-slider-reset {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  background: #f0f0f3;
+  color: #4a4a55;
+  border: 1px solid #dcdce0;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.retouche-slider-reset:hover:not(:disabled) {
+  background: #e4e4e8;
+  color: #1e1e2e;
+}
+
+.retouche-slider-reset:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Bouton Appliquer plus visible */
+.retouche-apply-btn {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+  font-weight: 600;
+}
+
+.retouche-apply-btn:hover:not(:disabled) {
+  background: #2563eb !important;
+}
+
+.retouche-apply-btn:disabled {
+  background: #cbd5e1 !important;
+  border-color: #cbd5e1 !important;
+  opacity: 0.6;
+}
+
+/* ---------- Modal Bibliothèque (Retouche) ---------- */
+.retouche-lib-modal {
+  background: #ffffff;
+  border-radius: 10px;
+  width: 80vw;
+  max-width: 900px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.retouche-lib-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ececef;
+}
+
+.retouche-lib-header h3 {
+  font-size: 15px;
+  color: #1e1e2e;
+  margin: 0;
+}
+
+.retouche-lib-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.retouche-lib-close:hover {
+  background: #e4e4e8;
+}
+
+.retouche-lib-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.retouche-lib-category {
+  margin-bottom: 20px;
+}
+
+.retouche-lib-category h4 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #4a4a55;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #ececef;
+}
+
+.retouche-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.retouche-lib-item {
+  background: #f8f8fa;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  display: flex;
+  flex-direction: column;
+}
+
+.retouche-lib-item:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+  transform: translateY(-1px);
+}
+
+.retouche-lib-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #f0f0f3;
+  display: block;
+}
+
+.retouche-lib-item-name {
+  padding: 4px 6px;
+  font-size: 11px;
+  color: #1e1e2e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* ============================================================
+   Onglets d'images ouvertes
+   ============================================================ */
+
+.retouche-tabs {
+  display: none;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #f8f8fa;
+  border: 1px solid #dcdce0;
+  border-radius: 8px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+
+.retouche-tabs::-webkit-scrollbar {
+  height: 6px;
+}
+
+.retouche-tabs::-webkit-scrollbar-thumb {
+  background: #dcdce0;
+  border-radius: 3px;
+}
+
+.retouche-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 4px;
+  background: #ffffff;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #4a4a55;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  max-width: 220px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.retouche-tab:hover {
+  background: #f0f0f3;
+}
+
+.retouche-tab.active {
+  background: #3b82f6;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.retouche-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.retouche-tab-close {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  opacity: 0.55;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.retouche-tab-close:hover {
+  background: rgba(0, 0, 0, 0.08);
+  opacity: 1;
+}
+
+.retouche-tab.active .retouche-tab-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ============================================================
+   Miniatures dans les onglets
+   ============================================================ */
+
+.retouche-tab-thumb {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid #dcdce0;
+  flex-shrink: 0;
+  display: block;
+  background-color: #f0f0f3;
+  background-image:
+    linear-gradient(45deg, #e4e4e8 25%, transparent 25%),
+    linear-gradient(-45deg, #e4e4e8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e4e4e8 75%),
+    linear-gradient(-45deg, transparent 75%, #e4e4e8 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+}
+
+.retouche-tab.active .retouche-tab-thumb {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ============================================================
+   Modale "Effet cartoon" (image-to-toon)
+   ============================================================ */
+
+.retouche-toon-backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent; /* Pas de fond noir */
+  pointer-events: none; /* Laisse passer les clics sur l'image */
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.retouche-toon-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+  border-radius: 10px;
+  width: 320px; /* Étroit */
+  max-height: calc(100vh - 100px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  /* Positionné à droite, de façon absolue */
+  position: absolute;
+  right: 240px; 
+  top: 80px;
+  pointer-events: auto; /* Réactive les clics pour la modale */
+}
+
+.retouche-toon-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ececef;
+  /* Rend l'en-tête visiblement déplaçable */
+  cursor: move;
+  /* Empêche la sélection du texte pendant le drag */
+  user-select: none;
+}
+
+.retouche-toon-header h3 {
+  font-size: 15px;
+  color: #1e1e2e;
+  margin: 0;
+}
+
+.retouche-toon-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.retouche-toon-close:hover {
+  background: #e4e4e8;
+}
+
+.retouche-toon-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Colonne (Original / Aperçu / Réglages) */
+.retouche-toon-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.retouche-toon-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #4a4a55;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.retouche-toon-col-controls {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.retouche-toon-preview {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #2a2a3c;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.retouche-toon-canvas,
+.retouche-toon-canvas-original {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  object-fit: contain;
+}
+
+.retouche-toon-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(30, 30, 46, 0.65);
+  color: #ffffff;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+/* ⚠️ Force display:none quand l'attribut HTML `hidden` est présent.
+   Sans cette règle, `display: flex` ci-dessus écrase la règle native
+   `[hidden] { display: none }`, et le spinner ne disparaît jamais. */
+.retouche-toon-loading[hidden] {
+  display: none;
+}
+
+.retouche-toon-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: retouche-toon-spin 0.8s linear infinite;
+}
+
+@keyframes retouche-toon-spin {
+  to { transform: rotate(360deg); }
+}
+
+.retouche-toon-controls {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.retouche-toon-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: #4a4a55;
+}
+
+.retouche-toon-field > span:first-child {
+  font-weight: 600;
+  color: #1e1e2e;
+}
+
+.retouche-toon-field select {
+  padding: 5px 8px;
+  font-size: 12px;
+  border: 1px solid #dcdce0;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.retouche-toon-field input[type="range"] {
+  width: 100%;
+  accent-color: #3b82f6;
+  cursor: pointer;
+}
+
+.retouche-toon-field .unit {
+  font-size: 11px;
+  color: #888;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: right;
+}
+
+.retouche-toon-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--deco-focus);
+  background: var(--bg-window);
+  flex-shrink: 0;
+}
+
+.retouche-toon-cancel {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f0f0f3;
+  color: #1e1e2e;
+  border: 1px solid #dcdce0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.retouche-toon-cancel:hover {
+  background: #e4e4e8;
+}
+
+.retouche-toon-apply {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.retouche-toon-apply.primary {
+  background: #3b82f6;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+}
+
+.retouche-toon-apply.primary:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+.retouche-toon-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   THÈME WONTON SOUP — Surcharges pour le module Retouche
+   Couvre : toolbar, onglets d'images, infos, sidebar (outils),
+   scène, sliders, modales (Bibliothèque, Effet cartoon).
+   Réversible : supprimer ce bloc restaure l'ancien rendu.
+   ============================================================ */
+
+/* --- Racine --- */
+.retouche-root {
+  background: var(--bg-view);
+  color: var(--fg-normal);
+}
+
+/* --- Panneau d'infos image --- */
+.retouche-info {
+  background: var(--accent-panel);
+  border-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+.retouche-info-item .label {
+  color: var(--fg-active);
+}
+
+.retouche-info-item .value {
+  color: var(--fg-normal);
+}
+
+/* --- Onglets d'images ouvertes --- */
+.retouche-tabs {
+  background: var(--bg-window-alt);
+  border-color: var(--deco-focus);
+}
+
+.retouche-tabs::-webkit-scrollbar-thumb {
+  background: var(--bg-button);
+}
+
+.retouche-tab {
+  background: var(--bg-button-alt);
+  border-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+.retouche-tab:hover {
+  background: var(--bg-button);
+}
+
+.retouche-tab.active {
+  background: var(--accent);
+  border-color: var(--accent-end);
+  color: var(--accent-text);
+}
+
+.retouche-tab-close:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* --- Sidebar (outils + réglages) --- */
+.retouche-sidebar {
+  background: var(--accent-panel);
+  border-color: var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+/* Ajustement pour que les deux colonnes (gauche/droite) 
+   partagent les mêmes styles de base */
+.retouche-col-left,
+.retouche-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #dcdce0;
+  background: #ffffff;
+}
+
+/* Surcharge Wonton pour ces colonnes */
+.retouche-col-left,
+.retouche-col-right {
+  background: var(--accent-panel);
+  border-color: var(--deco-focus);
+}
+
+.retouche-tool-section h3 {
+  color: var(--fg-normal);
+}
+
+/* Boutons d'outils (Détourer, Recadrer, Cartoon, Appliquer…) */
+.retouche-tool {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.retouche-tool:hover:not(:disabled) {
+  background: var(--bg-button);
+}
+
+.retouche-tool:disabled {
+  opacity: 0.4;
+}
+
+/* Bouton "Appliquer" (bleu à l'origine) → accent */
+.retouche-apply-btn {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+.retouche-apply-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.retouche-apply-btn:disabled {
+  background: var(--bg-button) !important;
+  color: var(--fg-inactive) !important;
+  border-color: var(--deco-focus) !important;
+  opacity: 0.6;
+}
+
+/* --- Sliders de réglages --- */
+.retouche-slider-row {
+  color: var(--fg-normal);
+}
+
+.retouche-slider-row label {
+  color: var(--fg-normal);
+}
+
+.retouche-slider-row input[type="range"] {
+  accent-color: var(--accent);
+}
+
+.retouche-slider-value {
+  color: var(--fg-inactive);
+}
+
+.retouche-slider-reset {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.retouche-slider-reset:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* --- Barre de progression --- */
+.retouche-progress-bar {
+  background: var(--bg-button);
+}
+
+.retouche-progress-fill {
+  background: var(--accent);
+}
+
+.retouche-progress-label {
+  color: var(--fg-normal);
+}
+
+/* --- Scène centrale --- */
+.retouche-stage {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+.retouche-stage-empty {
+  color: var(--fg-inactive);
+}
+
+/* --- Toast de statut --- */
+.retouche-status {
+  background: var(--bg-window-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+}
+
+/* ============================================================
+   Modale Bibliothèque (Retouche)
+   ============================================================ */
+.retouche-lib-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+}
+
+.retouche-lib-header {
+  border-bottom-color: var(--deco-focus);
+}
+
+.retouche-lib-header h3 {
+  color: var(--fg-normal);
+}
+
+.retouche-lib-close {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.retouche-lib-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.retouche-lib-body {
+  background: var(--bg-window);
+}
+
+.retouche-lib-category h4 {
+  color: var(--fg-normal);
+  border-bottom-color: var(--deco-focus);
+}
+
+.retouche-lib-item {
+  background: var(--bg-view);
+  border-color: var(--deco-focus);
+}
+
+.retouche-lib-item:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.retouche-lib-item-name {
+  color: var(--fg-normal);
+}
+
+/* Message "L'Album est vide" (inline) */
+#space-retouche p[style*="color:#888"],
+#space-retouche p[style*="color: #888"] {
+  color: var(--fg-inactive) !important;
+}
+
+/* ============================================================
+   Modale Effet cartoon
+   ============================================================ */
+.retouche-toon-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+}
+
+.retouche-toon-header {
+  border-bottom-color: var(--deco-focus);
+}
+
+.retouche-toon-header h3 {
+  color: var(--fg-normal);
+}
+
+.retouche-toon-close {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.retouche-toon-close:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* Zone de preview (fond d'origine #2a2a3c, on harmonise) */
+.retouche-toon-preview {
+  background: var(--bg-view);
+}
+
+.retouche-toon-col-title {
+  color: var(--fg-normal);
+}
+
+.retouche-toon-field {
+  color: var(--fg-normal);
+}
+
+.retouche-toon-field > span:first-child {
+  color: var(--fg-active);
+}
+
+.retouche-toon-field select {
+  background: var(--bg-view);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.retouche-toon-field select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.retouche-toon-field input[type="range"] {
+  accent-color: var(--accent);
+}
+
+.retouche-toon-field .unit {
+  color: var(--fg-inactive);
+}
+
+.retouche-toon-footer {
+  background: var(--bg-window-alt);
+  border-top-color: var(--deco-focus);
+}
+
+.retouche-toon-cancel {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border-color: var(--deco-focus);
+}
+
+.retouche-toon-cancel:hover {
+  background: var(--bg-button);
+}
+
+.retouche-toon-apply.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.retouche-toon-apply.primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+/* Spinner sur fond sombre */
+.retouche-toon-loading {
+  background: color-mix(in srgb, var(--bg-view) 70%, transparent);
+}
+
+/* ============================================================
+   Onglets "languettes" au-dessus de l'image (colonne centrale)
+   ============================================================ */
+
+/* La colonne centrale empile : onglets (haut) + stage (bas). */
+.retouche-center-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  /* Pas de gap : on gère l'espacement via les marges des onglets
+     et le border-radius du stage. */
+}
+
+/* Barre d'onglets : transparente, collée au-dessus du stage. */
+/* Barre d'onglets : on lui donne la largeur du conteneur pour que 
+   la ligne de fond soit continue. */
+.retouche-tabs {
+  display: none;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: flex-end;
+  gap: 0;
+  padding: 4px 6px 0 6px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  min-height: 30px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.retouche-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.retouche-tabs[style*="display: flex"],
+.retouche-tabs[style*="display:flex"] {
+  display: flex;
+}
+
+/* Languette individuelle : on la fait déborder de 1px vers le bas 
+   avec margin-bottom: -1px pour qu'elle recouvre la bordure du stage. */
+.retouche-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  margin-bottom: -1px; /* Recouvre la bordure du stage */
+  background: var(--bg-window);
+  color: var(--fg-inactive);
+  border: 1px solid var(--deco-focus);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  max-width: 160px;
+  margin-right: 3px;
+  position: relative;
+  top: 2px; /* Légèrement enfoncée */
+  transition: background 0.15s, color 0.15s, top 0.1s;
+  flex-shrink: 0;
+  user-select: none;
+  z-index: 10; /* Sous l'onglet actif, au-dessus de la ligne du stage */
+}
+
+.retouche-tab:hover {
+  background: var(--bg-button);
+  color: var(--fg-normal);
+}
+
+/* Languette active : elle annule le margin-bottom négatif, 
+   change de bordure pour s'asseoir SUR la ligne du stage, et
+   prend la même couleur de fond que le stage. */
+.retouche-tab.active {
+  background: var(--bg-view); 
+  color: var(--fg-active);
+  border-top: 2px solid var(--accent);
+  border-left: 1px solid var(--deco-focus);
+  border-right: 1px solid var(--deco-focus);
+  border-bottom: 1px solid var(--bg-view); /* Efface la bordure du stage sous l'onglet */
+  padding-bottom: 7px; /* Compense le liseré de 2px */
+  margin-bottom: -1px; /* Garde le débordement */
+  top: 0;
+  z-index: 20; /* Au-dessus de la bordure du stage */
+  font-weight: 600;
+}
+
+/* Miniature */
+.retouche-tab-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid var(--deco-focus);
+  flex-shrink: 0;
+  object-fit: cover;
+  background-color: var(--bg-button-alt);
+}
+
+.retouche-tab-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.retouche-tab-close {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, background 0.15s;
+  flex-shrink: 0;
+}
+
+.retouche-tab:hover .retouche-tab-close,
+.retouche-tab.active .retouche-tab-close {
+  opacity: 0.6;
+  pointer-events: auto;
+}
+
+.retouche-tab-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--fg-active);
+}
+
+/* Le stage garde sa bordure supérieure normale, mais perd ses arrondis en haut */
+.retouche-center-col .retouche-stage {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  /* On ne touche plus à border-top-width : la ligne réapparaît */
+}
+
+/* Quand il n'y a aucun onglet, on remet l'arrondi supérieur */
+.retouche-center-col:not(:has(.retouche-tabs:not([style*="display: none"]))) .retouche-stage {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+/* Quand il n'y a aucun onglet (stage seul), on remet l'arrondi. */
+.retouche-center-col:not(:has(.retouche-tabs:not([style*="display: none"]))) .retouche-stage {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-top-width: 1px;
+}
+
+/* ============================================================
+   Overlay de chargement sur l'image (détourage IA, etc.)
+   ============================================================ */
+
+.retouche-stage-loading {
+  position: absolute;
+  inset: 0;
+  /* z-index élevé pour passer au-dessus de l'image et des
+     overlays de recadrage (qui sont à 100-110). */
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(30, 30, 46, 0.55);
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  backdrop-filter: blur(2px);
+  border-radius: 8px;
+  pointer-events: all; /* Bloque les clics pendant le traitement */
+}
+
+/* Force display:none quand l'attribut hidden est présent
+   (sinon display:flex l'écrase). */
+.retouche-stage-loading[hidden] {
+  display: none !important;
+}
+
+/* Roue qui tourne */
+.retouche-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: retouche-spin 0.9s linear infinite;
+}
+
+@keyframes retouche-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   Barre de zoom (au-dessus des onglets)
+   ============================================================ */
+.retouche-zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px; /* Élargi */
+  background: var(--bg-window-alt);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  min-width: 480px; /* Élargi */
+  justify-content: center;
+  margin: 0;
+  opacity: 0.7;
+  transition: opacity 0.25s;
+  flex-shrink: 0;
+}
+
+.retouche-zoom-bar:hover {
+  opacity: 1;
+}
+
+.retouche-zoom-bar button {
+  padding: 2px 6px;
+  min-width: 24px;
+  height: 24px;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.retouche-zoom-bar button:hover {
+  background: var(--bg-button);
+}
+
+.retouche-zoom-bar .retouche-zoom-label {
+  font-size: 11px;
+  min-width: 44px;
+  text-align: center;
+  color: var(--fg-normal);
+  font-weight: 600;
+}
+
+.retouche-zoom-bar .custom-slider {
+  width: 100px;
+  flex-shrink: 0;
+}
+
+.retouche-zoom-bar .retouche-zoom-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.retouche-zoom-bar .retouche-zoom-fit-icon {
+  font-size: 13px;
+}
+
+.retouche-zoom-bar .retouche-zoom-fit-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   Ajustement du stage pour le zoom (scroll)
+   ============================================================ */
+
+/* Le stage permet le défilement */
+.retouche-stage {
+  overflow: auto;
+  display: flex;
+  /* On retire le centrage flex direct pour éviter les rognages */
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+/* Conteneur de l'image : centre l'image quand elle est plus petite
+   que le stage, et permet le scroll correct quand elle est plus grande */
+.retouche-image-container {
+  position: relative;
+  margin: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Empêche les points de crop (qui débordent de 7px autour du
+     curseur) de créer une scrollbar dans le stage. Sans ça, poser
+     un point peut faire apparaître/disparaître une scrollbar, ce
+     qui déclenche le ResizeObserver et déplace l'image. */
+  overflow: hidden;
+}
+
+/* L'image : dimensions gérées par le JS */
+.retouche-image {
+  display: block;
+  max-width: none;
+  max-height: none;
+  /* ... et on garde les styles existants (damier, ombre, etc.) ... */
+}
+
+/* Le message vide centré */
+.retouche-stage-empty {
+  margin: auto;
+}
+
+/* ============================================================
+   Bouton "Main" (pan) dans la barre de zoom
+   ============================================================ */
+
+/* Séparateur vertical entre les boutons de zoom et le bouton main */
+.retouche-zoom-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--deco-focus);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* Bouton main */
+.retouche-pan-btn {
+  /* hérite du style commun des boutons de la barre de zoom */
+}
+
+/* État actif du bouton main : couleur accent */
+.retouche-zoom-bar .retouche-pan-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+/* Curseur main sur le stage quand l'outil est actif */
+.retouche-stage.pan-mode {
+  cursor: grab;
+}
+
+.retouche-stage.pan-mode.pan-active {
+  cursor: grabbing;
+}
+
+/* En mode main, on empêche la sélection de texte pendant le drag */
+.retouche-stage.pan-mode,
+.retouche-stage.pan-mode * {
+  user-select: none;
+}
+
+/* Le curseur main s'applique aussi sur l'image elle-même (au cas où
+   le pointer-events soit bloqué) */
+.retouche-stage.pan-mode .retouche-image {
+  cursor: inherit;
+}
+
+/* ============================================================
+   Icônes SVG des boutons d'import (Retouche)
+   ============================================================ */
+.retouche-tool-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  /* Force l'icône en blanc (les SVG d'origine sont noirs/colorés) */
+  filter: brightness(0) invert(1);
+  pointer-events: none;
+}
+
+/* ============================================================
+   Section Informations : liste verticale alignée à gauche,
+   sans intitulés.
+   ============================================================ */
+.retouche-info-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--fg-normal);
+}
+
+.retouche-info-list .value {
+  display: block;
+  text-align: left;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  word-break: break-all;
+}
+
+/* Boutons avec icônes */
+.retouche-tool {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Remplacer l'originale : rose accent */
+.retouche-btn-replace:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-end) !important;
+  font-weight: 600;
+}
+.retouche-btn-replace:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+/* Créer une copie : un peu plus rouge/rosé */
+.retouche-btn-create:not(:disabled) {
+  background: #D86A8A !important;
+  color: #FFFFFF !important;
+  border-color: #B06880 !important;
+  font-weight: 600;
+}
+.retouche-btn-create:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+/* ============================================================
+   Bandeau supérieur : Import | Zoom | Export
+   ============================================================ */
+.retouche-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.retouche-header-left {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.retouche-header-right {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+/* Boutons du bandeau */
+.retouche-header-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  /* Teinte inactive : un peu de rose (accent) mélangé au gris */
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-button-alt));
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+
+.retouche-header-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 30%, var(--bg-button));
+  border-color: var(--accent-end);
+}
+
+.retouche-header-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Couleur active pour Remplacer */
+.retouche-header-btn.retouche-btn-replace:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+.retouche-header-btn.retouche-btn-replace:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+/* Couleur active pour Créer (un peu plus rouge) */
+.retouche-header-btn.retouche-btn-create:not(:disabled) {
+  background: #D86A8A;
+  color: #FFFFFF;
+  border-color: #B06880;
+}
+.retouche-header-btn.retouche-btn-create:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+/* Icônes dans le bandeau */
+.retouche-header-btn .retouche-tool-icon {
+  width: 14px;
+  height: 14px;
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+  margin-right: 0;
+  pointer-events: none;
+}
+
+.retouche-header-label {
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-normal);
+  margin-right: 6px;
+  align-self: center;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Modale de nommage de la nouvelle image
+   ============================================================ */
+.retouche-name-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.retouche-name-modal {
+  background: var(--bg-window);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 10px;
+  padding: 20px 24px;
+  width: 380px;
+  max-width: 90vw;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.retouche-name-modal h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--fg-normal);
+}
+
+.retouche-name-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: var(--bg-view);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  outline: none;
+}
+
+.retouche-name-input:focus {
+  border-color: var(--accent);
+}
+
+.retouche-name-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.retouche-name-actions button {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid var(--deco-focus);
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+}
+
+.retouche-name-actions button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.retouche-name-actions button:hover {
+  filter: brightness(1.1);
+}
+
+/* ============================================================
+   Curseur visuel de la Gomme
+   ============================================================ */
+.eraser-cursor-visual {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 9999;
+  /* On utilise transform pour la position, pas left/top.
+     Le GPU gère le déplacement sans recalculer la page (fluide). */
+  will-change: transform;
+}
+  /* Pas de display: none — l'élément est déplacé hors écran quand
+     il n'est pas utilisé (voir _eraserMouseLeaveHandler). */
+}
+
+/* ============================================================
+   Barre de contrôle des crops (Valider / Annuler / Adoucir /
+   Inverser). Fixe en bas du stage, toujours visible, compacte.
+   ============================================================ */
+
+.retouche-crop-controls {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bg-window);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  color: var(--fg-normal);
+  white-space: nowrap;
+}
+
+.retouche-crop-controls[hidden] {
+  display: none;
+}
+
+.retouche-crop-controls button {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--deco-focus);
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  transition: background 0.15s;
+}
+
+.retouche-crop-controls button:hover {
+  background: var(--bg-button);
+}
+
+.retouche-crop-controls button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.retouche-crop-controls button.primary:hover {
+  filter: brightness(1.1);
+}
+
+.retouche-crop-controls input[type="range"] {
+  width: 70px;
+  accent-color: var(--accent);
+}
+
+.retouche-crop-controls span {
+  min-width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-inactive);
+}
+
+.retouche-crop-controls label {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ============================================================
+   Options de l'outil de découpe (dans le panneau gauche)
+   ============================================================ */
+
+.retouche-crop-options-container {
+  padding: 10px;
+  margin-top: 8px;
+  background: var(--bg-window-alt);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+}
+
+.retouche-crop-options-container[hidden] {
+  display: none;
+}
+
+/* ============================================================
+   Bouton "Valider" : style de base + animation de pulsation
+   ============================================================ */
+
+/* Style commun (remplace les styles inline retirés). */
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+  font-weight: 600;
+}
+
+/* Animation de pulsation rose/mauve quand la forme est prête. */
+@keyframes pulse-validate {
+  0%, 100% {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent-end);
+    box-shadow: none;
+  }
+  50% {
+    background: #D86A8A; /* rose/mauve */
+    /* Le texte garde sa couleur d'accent (var(--accent-text)),
+       qui est sombre sur le fond rose/mauve. */
+    color: var(--accent-text);
+    border-color: #B06880;
+    box-shadow: 0 0 10px rgba(216, 106, 138, 0.6);
+  }
+}
+
+.btn-primary.ready {
+  animation: pulse-validate 1.2s ease-in-out infinite;
+}

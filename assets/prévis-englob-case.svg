@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Transformed by: SVG Repo Mixer Tools -->
+
+<svg
+   width="64px"
+   height="64px"
+   viewBox="0 0 24 24"
+   fill="none"
+   version="1.1"
+   id="svg6"
+   sodipodi:docname="prévis-englob-case.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs6" />
+  <sodipodi:namedview
+     id="namedview6"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="3.2265625"
+     inkscape:cx="7.748184"
+     inkscape:cy="8.3680387"
+     inkscape:window-width="1920"
+     inkscape:window-height="1029"
+     inkscape:window-x="0"
+     inkscape:window-y="27"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg6" />
+  <g
+     id="SVGRepo_bgCarrier"
+     stroke-width="0" />
+  <g
+     id="SVGRepo_tracerCarrier"
+     stroke-linecap="round"
+     stroke-linejoin="round" />
+  <g
+     id="g7">
+    <g
+       id="g6"
+       transform="matrix(0.69782082,0,0,0.69782082,-0.92978202,-2.4174335)">
+      <path
+         d="m 12,10.75 c -0.6904,0 -1.25,0.5596 -1.25,1.25 0,0.6904 0.5596,1.25 1.25,1.25 0.6904,0 1.25,-0.5596 1.25,-1.25 0,-0.6904 -0.5596,-1.25 -1.25,-1.25 z"
+         fill="#1c274c"
+         id="path5" />
+      <path
+         fill-rule="evenodd"
+         clip-rule="evenodd"
+         d="M 5.89243,14.0598 C 5.29747,13.3697 5,13.0246 5,12 5,10.9754 5.29748,10.6303 5.89242,9.94021 7.08037,8.56222 9.07268,7 12,7 14.9273,7 16.9196,8.56222 18.1076,9.94021 18.7025,10.6303 19,10.9754 19,12 19,13.0246 18.7025,13.3697 18.1076,14.0598 16.9196,15.4378 14.9273,17 12,17 9.07268,17 7.08038,15.4378 5.89243,14.0598 Z M 9.25,12 c 0,-1.5188 1.2312,-2.75 2.75,-2.75 1.5188,0 2.75,1.2312 2.75,2.75 0,1.5188 -1.2312,2.75 -2.75,2.75 -1.5188,0 -2.75,-1.2312 -2.75,-2.75 z"
+         fill="#1c274c"
+         id="path6" />
+    </g>
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:1.58372;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+       id="rect6"
+       width="19.280273"
+       height="18.880684"
+       x="0.80037969"
+       y="0.91660249" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.566929;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.566929, 0.566929;stroke-dashoffset:0"
+       id="rect7"
+       width="14.062954"
+       height="12.319613"
+       x="9.8153753"
+       y="11.674939" />
+  </g>
+</svg>

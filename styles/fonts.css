@@ -1,0 +1,67 @@
+/* ============================================================
+   fonts.css — Polices personnalisées de BD-PHOTO
+   
+   Chaque @font-face déclare une police pour que le navigateur
+   puisse la charger. Le chemin ../assets/fonts/ est obligatoire :
+   le CSS est dans styles/, donc url() part de styles/.
+   (Sans ../, le navigateur cherche dans styles/assets/ → 404.)
+
+   font-display: swap → affichage immédiat avec une police système,
+   puis bascule sur la vraie dès qu'elle est chargée. Aucun écran vide.
+   ============================================================ */
+
+@font-face {
+  font-family: 'Baveuse';
+  src: url('../assets/fonts/Baveuse-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bimbo JVE';
+  src: url('../assets/fonts/BimboJVE.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hand Drawn Shapes';
+  src: url('../assets/fonts/HandDrawnShapes.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Retro Gaming';
+  src: url('../assets/fonts/RetroGaming.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Ruthless Sketch';
+  src: url('../assets/fonts/RuthlessSketch-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Some Time Later';
+  src: url('../assets/fonts/SomeTimeLater.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Tovari Sans';
+  src: url('../assets/fonts/TovariSansBold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

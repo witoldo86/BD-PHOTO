@@ -1,0 +1,920 @@
+/* ============================================================
+   VARIABLES GLOBALES & THÈME WONTON SOUP
+   ============================================================ */
+:root {
+  /* Fonds neutres */
+  --bg-window:     #494E58;
+  --bg-window-alt: #4E535E;
+  --bg-view:       #3C4048;
+  --bg-view-alt:   #434750;
+  --bg-button:     #525863;
+  --bg-button-alt: #5A626D;
+  --bg-selection:  #78889C;
+
+  /* Textes */
+  --fg-normal:     #D2DEF0;
+  --fg-inactive:   #878F9A;
+  --fg-active:     #FFFFFF;
+  --fg-positive:   #91DD64;
+  --fg-negative:   #E196D1;
+
+  /* Décorations */
+  --deco-focus:    #7D8D99;
+  --deco-hover:    #7795B3;
+
+  /* Accent par défaut (Planche) */
+  --accent-start:  #FACC15;
+  --accent-end:    #E0B812;
+  --accent:        #FACC15;
+  --accent-text:   #1E1E2E;
+
+  /* Teintes dérivées */
+  --accent-panel:    color-mix(in srgb, var(--bg-view)   90%, var(--accent) 10%);
+  --accent-tabs:     color-mix(in srgb, var(--bg-window) 92%, var(--accent)  8%);
+  --accent-btn-tint: color-mix(in srgb, var(--bg-button) 82%, var(--accent) 18%);
+}
+
+/* Accents par espace */
+body.space-comp {
+  --accent-start: #7795B3; --accent-end: #78889C; --accent: #7795B3; --accent-text: #FFFFFF;
+  --accent-panel:    color-mix(in srgb, var(--bg-view)   90%, var(--accent) 10%);
+  --accent-tabs:     color-mix(in srgb, var(--bg-window) 92%, var(--accent)  8%);
+  --accent-btn-tint: color-mix(in srgb, var(--bg-button) 82%, var(--accent) 18%);
+}
+body.space-bibliotheque {
+  --accent-start: #91DD64; --accent-end: #6FAE4A; --accent: #91DD64; --accent-text: #1E1E2E;
+  --accent-panel:    color-mix(in srgb, var(--bg-view)   90%, var(--accent) 10%);
+  --accent-tabs:     color-mix(in srgb, var(--bg-window) 92%, var(--accent)  8%);
+  --accent-btn-tint: color-mix(in srgb, var(--bg-button) 82%, var(--accent) 18%);
+}
+body.space-retouche {
+  --accent-start: #D08AA0; --accent-end: #B06880; --accent: #D08AA0; --accent-text: #1E1E2E;
+  --accent-panel:    color-mix(in srgb, var(--bg-view)   90%, var(--accent) 10%);
+  --accent-tabs:     color-mix(in srgb, var(--bg-window) 92%, var(--accent)  8%);
+  --accent-btn-tint: color-mix(in srgb, var(--bg-button) 82%, var(--accent) 18%);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg-view);
+  color: var(--fg-normal);
+}
+
+/* Scrollbars sombres */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-view); }
+::-webkit-scrollbar-thumb { background: var(--bg-button); border-radius: 5px; border: 2px solid var(--bg-view); }
+::-webkit-scrollbar-thumb:hover { background: var(--bg-button-alt); }
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--fg-active);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+#app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 48px;
+  background: #1e1e2e;
+}
+
+#app-title-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+#app-header h1 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--fg-active);
+  white-space: nowrap;
+}
+
+#app-project-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: text;
+  transition: color 0.3s, background 0.15s;
+}
+
+#app-project-name:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Champ d'édition in-place (créé au double-clic) */
+#app-project-name input.app-project-name-input {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--bg-window);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 2px 6px;
+  outline: none;
+  width: 240px;
+  font-family: inherit;
+}
+
+/* Message d'invitation (affiché tant que le projet a un nom par défaut) */
+#app-project-hint {
+  font-size: 11px;
+  color: var(--fg-inactive);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+#app-project-hint[hidden] {
+  display: none;
+}
+
+#app-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#app-actions button {
+  padding: 4px 10px;
+  font-size: 12px;
+  background: #2a2a3c;
+  color: #cdd6f4;
+  border: 1px solid #3a3a4c;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#app-actions button:hover { background: #3a3a4c; }
+
+/* ============================================================
+   ZONE PRINCIPALE
+   ============================================================ */
+#app-main {
+  height: calc(100% - 48px - 56px);
+  position: relative;
+  overflow: hidden;
+}
+
+.space {
+  display: none;
+  height: 100%;
+  overflow: auto;
+  padding: 24px;
+}
+
+.space.active {
+  display: block;
+  animation: spaceRideau 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes spaceRideau {
+  from { transform: translateY(-100%); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ============================================================
+   ONGLETS DU BAS
+   ============================================================ */
+#app-tabs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  background: #1e1e2e;
+  padding: 0 16px;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 140px;
+  height: 40px;
+  background: linear-gradient(180deg, var(--bg-button-alt) 0%, var(--bg-button) 100%);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-bottom-color: rgba(0, 0, 0, 0.45);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 5px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+
+.tab-btn img { width: 26px; height: 26px; object-fit: contain; }
+
+/* Couleurs par onglet */
+.tab-btn[data-space="planche"]      { --tab-start: #FACC15; --tab-end: #E0B812; --tab-text: #1E1E2E; }
+.tab-btn[data-space="comp"]         { --tab-start: #7795B3; --tab-end: #78889C; --tab-text: #FFFFFF; }
+.tab-btn[data-space="bibliotheque"] { --tab-start: #91DD64; --tab-end: #6FAE4A; --tab-text: #1E1E2E; }
+.tab-btn[data-space="retouche"]     { --tab-start: #D08AA0; --tab-end: #B06880; --tab-text: #1E1E2E; }
+
+.tab-btn:hover:not(:disabled):not(.active) {
+  background: linear-gradient(180deg, var(--tab-start) 0%, var(--tab-end) 100%);
+  color: var(--tab-text);
+}
+
+.tab-btn.has-image:not(.active):not(:disabled) {
+  background: linear-gradient(180deg, var(--tab-start) 0%, var(--tab-end) 100%);
+  color: var(--tab-text);
+  font-weight: 600;
+  border-color: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.tab-btn.has-image:not(.active) img {
+  filter: brightness(0) invert(12%);
+}
+
+.tab-btn.active {
+  background: linear-gradient(180deg, var(--tab-start) 0%, var(--tab-end) 100%);
+  color: var(--tab-text);
+  font-weight: 600;
+  border-color: rgba(0, 0, 0, 0.4);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.tab-btn.active img { filter: brightness(0) invert(12%); }
+.tab-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ============================================================
+   MODALES GLOBALES (Projets, Pages, Confirm)
+   ============================================================ */
+.app-projects-backdrop,
+.app-pages-backdrop,
+.app-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: modalFadeIn 0.18s ease-out;
+}
+
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.is-closing { animation: modalFadeOut 0.15s ease-in forwards; }
+@keyframes modalFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+.app-projects-modal,
+.app-pages-modal {
+  background: var(--bg-window);
+  border-radius: 10px;
+  width: min(640px, 90vw);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.app-projects-header, .app-pages-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--deco-focus);
+  color: var(--fg-normal);
+}
+
+.app-projects-body, .app-pages-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-projects-footer, .app-pages-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--deco-focus);
+  display: flex;
+  justify-content: space-between;
+  background: var(--bg-window-alt);
+}
+
+.app-project-item, .app-page-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: var(--bg-window-alt);
+  border: 1px solid var(--deco-focus);
+  border-radius: 8px;
+  color: var(--fg-normal);
+  cursor: pointer;
+}
+.app-project-item:hover, .app-page-item:hover { background: var(--bg-button-alt); }
+.app-project-item.active, .app-page-item.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent-end); }
+
+.app-confirm-box {
+  background: var(--bg-window);
+  border-radius: 10px;
+  padding: 20px 24px;
+  max-width: 420px;
+  max-height: 80vh;
+  overflow-y: auto;
+  color: var(--fg-normal);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Coupe les mots trop longs (noms de projets absurdes). */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.app-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.app-confirm-actions button { padding: 8px 16px; font-weight: 600; border-radius: 6px; cursor: pointer; border: none; }
+.app-confirm-cancel { background: var(--bg-button-alt); color: var(--fg-normal); }
+.app-confirm-ok { background: var(--accent); color: var(--accent-text); }
+.app-confirm-ok.danger { background: var(--fg-negative); color: #1e1e2e; }
+
+/* ============================================================
+   ÉCRAN D'ACCUEIL — Alignement vertical & proportions
+   ============================================================ */
+
+#welcome-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-view);
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+}
+
+#welcome-screen.hidden { display: none; }
+
+#welcome-title {
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--fg-active);
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+#welcome-title.visible { opacity: 1; }
+
+/* Conteneur : on utilise flex pour tout centrer sur l'axe vertical */
+#welcome-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 560px;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+}
+
+#welcome-buttons.visible { opacity: 1; }
+
+/* Bouton-bulle */
+.welcome-bubble {
+  position: relative;
+  width: 560px;
+  height: 130px;         /* Écrasé de 30px (environ -20%) */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  margin-bottom: -20px;  /* Chevauchement réduit proportionnellement */
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.welcome-bubble:hover {
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.7));
+  z-index: 10;
+}
+
+/* Le fond de la bulle */
+.welcome-bubble::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/bulle-dialogue.svg');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+.welcome-bubble.thought::before {
+  background-image: url('../assets/bulle-pens%C3%A9e.svg');
+  transform: scaleX(1.5);
+}
+
+/* --- Teintes personnalisées par bulle ---
+   On combine :
+   - brightness(0.88) : casse le blanc pur en gris clair,
+     sinon le sepia ne peut pas colorer un blanc trop lumineux.
+   - sepia(0.9) : oriente le gris vers une base chaude.
+   - saturate(2.2) : amplifie la couleur pour qu'elle se voie.
+   - hue-rotate : décale la teinte vers la couleur voulue.
+*/
+
+/* Bulle 1 : Ambre (Planche) */
+#btn-new-story::before {
+  filter: brightness(0.88) sepia(0.9) saturate(1.5);
+}
+
+/* Bulle 2 : Bleu ardoise (Case) */
+#btn-continue-story::before {
+  /* On baisse la luminosité (0.8) pour que le blanc devienne gris,
+     on pousse la saturation (3) et on tourne la teinte plus loin
+     (200deg) pour obtenir un vrai bleu. */
+  filter: brightness(0.8) sepia(1) saturate(1.5) hue-rotate(200deg);
+}
+
+/* Bulle 3 : Vert sauge (Album) */
+#btn-quick-start::before {
+  filter: brightness(0.88) sepia(0.9) saturate(1.5) hue-rotate(90deg);
+}
+/* Inversion de la queue pour la 2ème bulle */
+.welcome-bubble.flipped::before {
+  transform: scaleX(-1);
+}
+
+/* La pensée : on étire son fond horizontalement (scaleX) pour 
+   qu'elle ait la même longueur que les ovales de dialogue */
+.welcome-bubble.thought::before {
+  background-image: url('../assets/bulle-pens%C3%A9e.svg');
+  transform: scaleX(1.5); 
+}
+
+/* Le texte : positionné au centre de l'ovale (top 40%) */
+/* Le texte : positionné au centre de l'ovale (top 37%) */
+.welcome-bubble-text {
+  position: absolute;
+  top: 37%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* ... */
+}
+
+/* La pensée a ses petits cercles en bas, on remonte un peu le texte */
+.welcome-bubble.thought .welcome-bubble-text {
+  top: 42%;
+}
+
+/* Ajustement pour le survol de la dernière bulle */
+#btn-quick-start:hover {
+  transform: scale(1.02);
+}
+
+/* ============================================================
+   LOGO BD-PHOTO — Cadre + séparateur
+   Reproduit la structure du logo : cadre extérieur,
+   deux mots, trait vertical entre les deux.
+   Couleurs : blanc sur fond sombre (ou noir sur fond clair
+   selon les variables du thème).
+   ============================================================ */
+
+/* --- Version header (petit format) --- */
+.app-logo {
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid var(--fg-active);
+  background: transparent;
+  color: var(--fg-active);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.app-logo .logo-word {
+  padding: 3px 8px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+}
+
+.app-logo .logo-word + .logo-word {
+  border-left: 2px solid var(--fg-active);
+}
+
+/* --- Version écran d'accueil (grand format) --- */
+.app-logo-large {
+  display: inline-flex;
+  align-items: stretch;
+  border: 4px solid var(--fg-active);
+  background: transparent;
+  color: var(--fg-active);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.app-logo-large.visible {
+  opacity: 1;
+}
+
+.app-logo-large .logo-word {
+  padding: 12px 28px;
+  font-size: 48px;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.app-logo-large .logo-word + .logo-word {
+  border-left: 4px solid var(--fg-active);
+}
+
+/* ============================================================
+   Mes projets — sélection multiple
+   ============================================================ */
+
+/* Élément sélectionné (Ctrl+clic ou Shift+clic).
+   On utilise outline plutôt que background pour ne PAS écraser
+   la classe .active (projet courant), qui reste visible même
+   quand le projet est aussi sélectionné. */
+/* Liseré de sélection : blanc sur fond sombre (item normal),
+   noir sur fond jaune (item actif). Le jaune sur jaune était
+   invisible — c'est le bug qu'on corrige. */
+.app-project-item.selected {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+
+.app-project-item.active.selected {
+  outline-color: #1e1e2e;
+}
+
+/* Footer : bouton "Supprimer la sélection" + OK alignés à droite,
+   le bouton "+ Nouveau projet" reste à gauche (justify-content:
+   space-between du parent). */
+.app-projects-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bouton "Supprimer la sélection" — JAUNE accent (l'action reste
+   destructive, mais sans le rose/rouge agressif qui jurait avec le
+   reste. Le libellé « Supprimer » + l'icône 🗑 suffisent à signaler
+   la nature de l'action. */
+.app-projects-delete-selection {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-end);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.app-projects-delete-selection:hover {
+  filter: brightness(1.08);
+}
+
+/* Piège classique : sans cette règle, un futur 'display: flex'
+   écraserait l'attribut [hidden]. On la pose préventivement. */
+.app-projects-delete-selection[hidden] {
+  display: none;
+}
+
+/* Bouton "Tout sélectionner" / "Tout désélectionner".
+   Style neutre (secondaire) pour ne pas concurrencer
+   visuellement le bouton "Supprimer la sélection" (rose). */
+.app-projects-select-all {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.app-projects-select-all:hover {
+  background: var(--bg-button);
+}
+
+.app-projects-select-all[hidden] {
+  display: none;
+}
+
+/* ============================================================
+   Icône "Sélection multiple" (Planche + Comp)
+   Utilise mask-image : le SVG sert de pochoir, et la couleur
+   réelle vient de `background-color: currentColor`. Conséquences :
+     - la couleur de l'icône suit automatiquement la couleur du
+       texte du bouton (thème d'espace, hover, état actif…),
+     - on peut réutiliser le même fichier dans plusieurs modules
+       sans dupliquer le SVG,
+     - la taille suit la police (1em = hauteur du texte courant)
+       mais peut être surchargée localement si besoin.
+   ============================================================ */
+.icon-select-multi {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  background-color: currentColor;
+  -webkit-mask: url('../assets/icon-select-multi.svg') center / contain no-repeat;
+  mask: url('../assets/icon-select-multi.svg') center / contain no-repeat;
+  vertical-align: -0.15em; /* cale l'icône sur la ligne de base du texte */
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Boutons "Nouveau projet" et "OK" : wontonisation dans le style
+   du bouton "Tout sélectionner". Fond gris secondaire, bordure
+   neutre, pas d'accent — ce sont des actions courantes qui ne
+   doivent pas dominer visuellement.
+   ============================================================ */
+.app-projects-new,
+.app-projects-ok {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.app-projects-new:hover,
+.app-projects-ok:hover {
+  background: var(--bg-button);
+}
+
+/* ============================================================
+   Override forcé : boutons de la modale "Projets en cours".
+   Le préfixe .app-projects-modal ajoute une classe de spécificité,
+   ce qui garantit la victoire face à tout autre règle d'une seule
+   classe définie ailleurs (planche.css, etc.).
+   ============================================================ */
+
+/* Wontonisation : Nouveau projet + OK → style du "Tout sélectionner" */
+.app-projects-modal .app-projects-new,
+.app-projects-modal .app-projects-ok {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.app-projects-modal .app-projects-new:hover,
+.app-projects-modal .app-projects-ok:hover {
+  background: var(--bg-button);
+}
+
+/* Supprimer la sélection → jaune accent (au lieu du rose/rouge) */
+.app-projects-modal .app-projects-delete-selection {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-end);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.app-projects-modal .app-projects-delete-selection:hover {
+  filter: brightness(1.08);
+}
+
+.app-projects-modal .app-projects-delete-selection[hidden] {
+  display: none;
+}
+
+/* ============================================================
+   Boutons "Renommer" / "Supprimer" dans chaque ligne de projet.
+   Wontonisation cohérente avec les autres boutons de la modale.
+   Le préfixe .app-projects-modal garantit la victoire par
+   spécificité (2 classes) sur les règles existantes (1 classe).
+   ============================================================ */
+.app-projects-modal .app-project-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.app-projects-modal .app-project-btn:hover {
+  background: var(--bg-button);
+}
+
+/* Bouton "Supprimer" (classe .danger) : jaune accent, cohérent
+   avec le bouton "Supprimer la sélection" de la modale. Le libellé
+   "Supprimer" + l'icône 🗑 suffisent à signaler la nature de
+   l'action, sans le rouge agressif. */
+.app-projects-modal .app-project-btn.danger {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
+}
+
+.app-projects-modal .app-project-btn.danger:hover {
+  filter: brightness(1.08);
+  background: var(--accent);
+}
+
+/* Icône : espacement avec le texte via le `gap` du parent, plus
+   d'opacité réduite pour rester discrète. */
+.app-projects-modal .app-project-btn-icon {
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* ============================================================
+   Modale "Projets en cours" : prévisualisation de la page 1
+   ============================================================ */
+
+/* L'item doit passer en flex-wrap pour que le thumb aille à la
+   ligne suivante quand il est visible (flex-basis: 100%). */
+.app-projects-modal .app-project-item {
+  flex-wrap: wrap;
+}
+
+/* Le thumb : pleine largeur, sous la ligne d'info + actions */
+.app-project-thumb {
+  /* En flex-direction: column, flex-basis s'applique à la HAUTEUR,
+     pas à la largeur. On utilise donc width: 100% explicite et on
+     laisse la hauteur se calculer selon le contenu (le SVG a un
+     ratio intrinsèque via son viewBox). */
+  width: 100%;
+  align-self: stretch;
+  margin-top: 10px;
+  padding: 8px;
+  background: var(--bg-view);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  text-align: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Le SVG rendu en pleine largeur, max 280px de large pour ne pas
+   devenir énorme dans la modale. */
+.app-project-thumb svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 280px;
+  max-height: 400px;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border-radius: 3px;
+}
+
+.app-project-thumb-loading,
+.app-project-thumb-empty {
+  padding: 20px 10px;
+  font-size: 12px;
+  color: var(--fg-normal);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+/* Bouton œil : icône seule, compact, pour ne pas prendre la place
+   des boutons d'action textuels. */
+.app-projects-modal .app-project-btn.app-project-preview-btn {
+  padding: 6px 8px;
+  min-width: 32px;
+  justify-content: center;
+}
+
+/* ============================================================
+   Modale "Projets en cours" : présentation compacte
+   Objectif : ~60-70px par item (sans miniature) pour afficher
+   10 projets d'un coup dans la modale max-height 85vh.
+   ============================================================ */
+
+/* Item : colonne verticale, nom en haut, actions en dessous.
+   Padding réduit de 12px à 8px, gap de 4px entre nom et actions. */
+.app-projects-modal .app-project-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+
+/* Ligne de nom : position relative pour ancrer le badge au centre.
+   Flex horizontal pour aligner le texte à gauche. */
+.app-projects-modal .app-project-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Le texte du nom peut être long : ellipsis propre. */
+.app-projects-modal .app-project-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  padding-right: 80px; /* place pour le badge, évite le chevauchement */
+}
+
+/* Badge "Actif" : centré horizontalement dans la modale,
+   indépendamment de la longueur du nom.
+   Position absolute par rapport à .app-project-name (relative). */
+.app-projects-modal .app-project-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--accent-text);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Ligne d'actions : boutons à gauche, date à droite. */
+.app-projects-modal .app-project-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Date : poussée à droite, plus petite que le nom (11px vs 13px),
+   discrète (opacité réduite). */
+.app-projects-modal .app-project-date {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* Boutons un peu plus compacts pour gagner de la place. */
+.app-projects-modal .app-project-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.app-projects-modal .app-project-btn.app-project-preview-btn {
+  padding: 4px 6px;
+  min-width: 28px;
+}
+
+/* Réduit l'espace entre les items (12px → 6px). */
+.app-projects-modal .app-projects-body {
+  gap: 6px;
+  padding: 10px 12px;
+}
