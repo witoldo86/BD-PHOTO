@@ -389,9 +389,23 @@ function applySpaceClass(name) {
   document.body.classList.add('space-' + name);
 }
 
+
+// Une seule bascule à la fois par destination : si plusieurs demandes arrivent
+// pendant qu'une bascule vers le même espace est en cours (clic + événements),
+// elles partagent la même bascule au lieu d'en lancer plusieurs.
+let _pendingSwitch = null;
+
 async function switchToSpace(name) {
   if (!spaces[name]) return;
+  if (_pendingSwitch && _pendingSwitch.name === name) return _pendingSwitch.promise;
+  const promise = _doSwitchToSpace(name).finally(() => {
+    if (_pendingSwitch && _pendingSwitch.promise === promise) _pendingSwitch = null;
+  });
+  _pendingSwitch = { name, promise };
+  return promise;
+}
 
+async function _doSwitchToSpace(name) {
   // Avant de basculer, on demande aux modules concernés s'ils ont
   // une action bloquante à effectuer (ex : auto-save de Retouche).
   // Tant que le await n'est pas résolu, l'UI reste sur l'espace
@@ -411,7 +425,9 @@ async function switchToSpace(name) {
   tabButtons.forEach(b => b.classList.remove('active'));
   spaces[name].classList.add('active');
   document.querySelector(`.tab-btn[data-space="${name}"]`)?.classList.add('active');
-  store.update(s => { s.ui.activeSpace = name; });
+  // L'espace actif est une simple information d'affichage : on la note sans passer
+  // par store.update (qui redessinait les 4 modules et déclenchait une sauvegarde).
+  store.getState().ui.activeSpace = name;
   applySpaceClass(name);
   eventBus.emit('space:changed', { space: name });
 }
@@ -425,8 +441,8 @@ tabButtons.forEach(btn => {
     if (btn.dataset.space === 'comp') {
       const planche = PlancheModule;
       const selectedCaseId = planche && planche.selectedCaseId;
-      if (selectedCaseId) {
-        switchToSpace('comp');
+       if (selectedCaseId) {
+        // L'événement déclenche à la fois l'ouverture de la case (Comp) et la bascule (ci-dessous)
         eventBus.emit('comp:open-request', { caseId: selectedCaseId });
         return;
       }
@@ -492,17 +508,11 @@ eventBus.on('case:selection-changed', ({ caseId }) => {
 // 1) on déverrouille l'onglet Comp
 // 2) on bascule vers cet espace
 eventBus.on('comp:open-request', ({ caseId }) => {
-  // Garde-fou : si on est déjà sur Comp, on ne re-clique pas sur
-  // l'onglet (sinon le handler du tab qui émet à son tour
-  // comp:open-request créerait une boucle).
-  const currentSpace = store.getState().ui.activeSpace;
-  if (currentSpace !== 'comp') {
-    const compBtn = document.querySelector('.tab-btn[data-space="comp"]');
-    if (compBtn) {
-      compBtn.disabled = false;
-      compBtn.click();
-    }
-  }
+  // On déverrouille l'onglet Case et on bascule directement (sans simuler un clic sur
+  // l'onglet, qui relançait l'ouverture de la case une seconde fois).
+  const compBtn = document.querySelector('.tab-btn[data-space="comp"]');
+  if (compBtn) compBtn.disabled = false;
+  if (store.getState().ui.activeSpace !== 'comp') switchToSpace('comp');
   eventBus.emit('case:open', { caseId });
 });
 

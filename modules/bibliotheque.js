@@ -290,16 +290,32 @@ const BibliothequeModule = {
     const asset = this.store.getAsset(assetId);
     if (!asset) return;
 
+    // Vérifie si on vient d'un clic sur "Image" dans une case
+    // de Planche, avec un Album vide (contexte mémorisé).
+    const pendingCaseId = PlancheModule._pendingImageTargetCaseId;
+    
+    if (pendingCaseId) {
+      // Efface la mémoire pour ne pas affecter les prochains imports
+      PlancheModule._pendingImageTargetCaseId = null;
+      
+      // Insère l'image DANS la case mémorisée
+      PlancheModule._insertImageInSelectedCase(assetId, pendingCaseId);
+      PlancheModule.showToast(`Image ajoutée à la case`, 2000);
+      
+      // Bascule sur Planche pour que l'utilisateur voit le résultat
+      const plancheTab = document.querySelector('.tab-btn[data-space="planche"]');
+      if (plancheTab) plancheTab.click();
+      
+      // Réinitialise la modale d'aperçu si elle était ouverte
+      this.closePreview();
+      return;
+    }
+
+    // Comportement normal : création d'une nouvelle case
     if (typeof PlancheModule._createCaseFromImage === 'function') {
-      // Attend que la case soit effectivement créée dans Planche
-      // (l'ajout de la case est asynchrone : chargement de l'image).
       await PlancheModule._createCaseFromImage(assetId);
       PlancheModule.showToast('Image importée dans la page', 2000);
 
-      // Petit délai pour laisser Planche terminer son render()
-      // (le store émet store:changed qui déclenche les renders
-      // synchrones, donc ça devrait être prêt immédiatement après
-      // l'await, mais on ajoute une frame de sécurité).
       requestAnimationFrame(() => {
         this._showPlanchePreview(asset);
       });
@@ -332,18 +348,45 @@ const BibliothequeModule = {
     const asset = this.store.getAsset(assetId);
     if (!asset) return;
 
+    // Cas spécial : on vient de Comp (Album vide).
+    const pendingCaseId = window.__pendingCompImageTargetCaseId;
+    if (pendingCaseId) {
+      window.__pendingCompImageTargetCaseId = null; // consommé
+      
+      // 1. On s'abonne au changement d'espace AVANT de cliquer sur l'onglet,
+      //    pour être sûr de ne pas rater l'événement.
+      const off = this.eventBus.on('space:changed', ({ space }) => {
+        if (space === 'comp') {
+          off();
+          // 2. On attend le prochain frame pour que Comp ait fini son render initial
+          requestAnimationFrame(() => {
+            // 3. On demande à Comp d'insérer l'image
+            this.eventBus.emit('comp:insert-image-request', { caseId: pendingCaseId, assetId });
+          });
+        }
+      });
+
+      // 4. Bascule sur l'onglet Comp
+      const compTab = document.querySelector('.tab-btn[data-space="comp"]');
+      if (compTab) {
+        compTab.disabled = false;
+        compTab.click();
+      }
+      
+      this.closePreview();
+      return;
+    }
+
+    // Comportement normal (création d'une nouvelle case dans Planche)
     if (typeof PlancheModule._createCaseFromImage !== 'function') {
       console.warn('[biblio] PlancheModule._createCaseFromImage introuvable');
       return;
     }
 
-    // 1. Crée la case dans Planche (sélectionne la case automatiquement)
     PlancheModule._createCaseFromImage(assetId);
     const caseId = PlancheModule.selectedCaseId;
     if (!caseId) return;
 
-    // 2. Bascule sur Comp avec cette case ouverte (via l'événement
-    //    géré par app.js).
     this.eventBus.emit('comp:open-request', { caseId });
   },
   

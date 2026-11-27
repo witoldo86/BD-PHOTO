@@ -116,6 +116,42 @@ const CompModule = {
     window.addEventListener('resize', () => {
       requestAnimationFrame(() => this._updateCompViewportWidth());
     });
+    // Écoute la demande d'insertion d'image (venant de l'Album,
+    // quand on était passé par Comp avec un Album vide).
+    this.eventBus.on('comp:insert-image-request', ({ caseId, assetId }) => {
+      if (!caseId || !assetId) return;
+      
+      // Ouvre la case cible
+      this.openCase(caseId);
+      
+      // Attend que le rendu soit terminé pour insérer l'image.
+      // On attend 2 frames (une pour le render, une pour la fin
+      // du calcul de layout) pour être sûr que la case est prête.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (this.currentCaseId === caseId) {
+            // Vérifie qu'un calque existe, sinon en crée un
+            const c = this.store.getCase(caseId);
+            if (c && (!c.layers || c.layers.length === 0)) {
+              this.store.update(() => {
+                c.layers = [ this._createLayer(0, 'drawing', 'Calque 1') ];
+              });
+            }
+            if (c && !this.currentLayerId) {
+              const top = c.layers.reduce((a, b) => (a.order > b.order ? a : b), c.layers[0]);
+              this.currentLayerId = top.id;
+            }
+            this.addImageObject(assetId);
+            this.store.update(() => {}); // force la sauvegarde
+          }
+        });
+      });
+    });
+
+    // Note : on ne supprime PLUS la variable via space:changed, car
+    // ça créait une course avec le clic sur "Case" (l'événement
+    // pouvait être émis avant que _sendToComp n'ait lu la variable).
+    // La variable est consommée uniquement dans _sendToComp.
       // Raccourcis clavier (Suppr, Ctrl+Z, flèches)
     this._keyHandler = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
@@ -1385,6 +1421,17 @@ const CompModule = {
       this.currentLayerId = top.id;
     }
     this.selectedObjectId = null;
+
+    // Si l'Album est vide, on redirige directement vers l'Album
+    // en mémorisant la case cible.
+    const assets = this.store.getState().assets || [];
+    if (assets.length === 0) {
+      window.__pendingCompImageTargetCaseId = this.currentCaseId;
+      const libTab = document.querySelector('.tab-btn[data-space="bibliotheque"]');
+      if (libTab) libTab.click();
+      return;
+    }
+
     this.openLibraryModal();
   },
 

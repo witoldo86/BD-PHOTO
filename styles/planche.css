@@ -3850,3 +3850,80 @@
   height: 18px;
   display: block;
 }
+
+/* ============================================================
+   Boutons de mode de création de case (Poser / Dessiner)
+   ============================================================ */
+
+/* Conteneur des deux boutons */
+.planche-case-mode-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* Style de base : on force le fond sombre Wonton (pour éviter
+   que la règle générique .planche-tools button ne les rende
+   transparents ou avec une autre couleur). */
+.planche-tools .planche-case-mode-btn {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: system-ui, sans-serif;
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 1px solid var(--deco-focus);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+/* Survol : on garde le fond sombre, on ajoute juste un petit
+   liseré jaune. On écrase la règle générique .planche-tools button:hover
+   grâce à la spécificité de .planche-tools .planche-case-mode-btn */
+.planche-tools .planche-case-mode-btn:hover {
+  background: var(--bg-button);
+  color: var(--fg-normal);
+  border-color: var(--accent);
+}
+
+/* État actif (bouton sélectionné) : fond NEUTRE, liseré jaune
+   épais, petit halo doux. */
+.planche-tools .planche-case-mode-btn.active {
+  background: var(--bg-button-alt);
+  color: var(--fg-normal);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Si le bouton actif est survolé, on garde le liseré jaune
+   (on ne le repasse pas en jaune plein). */
+.planche-tools .planche-case-mode-btn.active:hover {
+  background: var(--bg-button);
+  border-color: var(--accent);
+}
+
+/* ============================================================
+   Pulse du tiroir "Outils de dessin" quand la page est vide
+   ============================================================ */
+
+@keyframes planche-pulse-yellow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
+    border-color: var(--deco-focus);
+  }
+  50% {
+    /* Halo jaune léger + bordure jaune. Discret mais visible. */
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.4),
+                0 0 10px rgba(250, 204, 21, 0.35);
+    border-color: var(--accent);
+  }
+}
+
+.planche-drawer[data-drawer-id="drawing-tools"].page-empty-pulse {
+  animation: planche-pulse-yellow 2s ease-in-out infinite;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 6px;
+}

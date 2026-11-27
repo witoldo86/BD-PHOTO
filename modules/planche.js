@@ -118,8 +118,19 @@ const PlancheModule = {
     this._updateSimpleSelectBtnState();
     this._updateCaseModeBtnsState();
 
-     // Fit à l'entrée dans l'onglet Planche.
+    // Fit à l'entrée dans l'onglet Planche + nettoyage de la mémoire.
     this.eventBus.on('space:changed', ({ space }) => {
+      // Nettoyage de sécurité : si on quitte l'Album (pour aller
+      // sur Planche, Comp ou Retouche), on efface la mémoire de
+      // la case cible. Ça évite qu'un import ultérieur depuis
+      // l'Album ne remplisse une vieille case par erreur.
+      // (Si on va vers Planche via le bouton d'une image,
+      // bibliotheque.js a déjà consommé et effacé cette mémoire
+      // avant même le changement d'espace.)
+      if (space !== 'bibliotheque') {
+        this._pendingImageTargetCaseId = null;
+      }
+
       if (space !== 'planche') return;
       requestAnimationFrame(() => this.fitToViewport());
     });
@@ -3921,6 +3932,13 @@ _applyEmptyPage(orientation) {
       // ne sont pas chargées dans la fenêtre d'impression isolée.
       // Sans ça, .planche-case-path (fill: transparent en CSS) devient
       // noir par défaut.
+      //
+      // On inclut vector-effect: non-scaling-stroke pour que
+      // l'épaisseur du trait reste constante, quel que soit le
+      // média de rendu (écran, impression, PDF). Sans cette
+      // règle, le trait est mis à l'échelle par le ratio
+      // d'impression (210mm / 1653px = ~0.48) et paraît
+      // beaucoup plus fin.
       const styleEl = document.createElementNS(SVG_NS, 'style');
       styleEl.textContent = `
         .planche-case-path { fill: none; stroke-linejoin: round; }
@@ -3928,6 +3946,18 @@ _applyEmptyPage(orientation) {
         .planche-case-hit { display: none; }
         foreignObject { overflow: visible; }
       `;
+
+      // Ajuste l'épaisseur du trait pour l'export.
+      // vector-effect n'étant pas honoré par le moteur PDF,
+      // on compense manuellement par un facteur.
+      // EXPORT_STROKE_FACTOR : à calibrer visuellement
+      // (0.5 = trait deux fois plus fin, 1.0 = inchangé,
+      //  2.0 = trait deux fois plus épais).
+      const EXPORT_STROKE_FACTOR = 0.5;
+      cloneSvg.querySelectorAll('.planche-case-path, .planche-case-path-2').forEach(p => {
+        const sw = parseFloat(p.getAttribute('stroke-width') || 2);
+        p.setAttribute('stroke-width', (sw * EXPORT_STROKE_FACTOR).toFixed(2));
+      });
 
       // Fond blanc
       const bgRect = document.createElementNS(SVG_NS, 'rect');
@@ -4600,6 +4630,14 @@ _applyEmptyPage(orientation) {
       foreignObject { overflow: visible; }
     `;
 
+    // Ajuste l'épaisseur du trait pour l'export (même logique
+    // que dans buildCleanSvgFromDom).
+    const EXPORT_STROKE_FACTOR = 0.25;
+    cloneSvg.querySelectorAll('.planche-case-path, .planche-case-path-2').forEach(p => {
+      const sw = parseFloat(p.getAttribute('stroke-width') || 2);
+      p.setAttribute('stroke-width', (sw * EXPORT_STROKE_FACTOR).toFixed(2));
+    });
+
     const bgRect = document.createElementNS(SVG_NS, 'rect');
     bgRect.setAttribute('x', 0);
     bgRect.setAttribute('y', 0);
@@ -5117,6 +5155,10 @@ const itemsHtml = layouts.map(L => {
   // ----------------------------------------------------------
   _openImageImportModal(options = {}) {
     const { forceNewCase = false, forceTargetCaseId = undefined } = options;
+    
+    // Si on ouvre un import depuis Planche, on n'est plus dans
+    // un contexte Comp : on efface toute cible Comp en attente.
+    window.__pendingCompImageTargetCaseId = null;
 
     document.querySelectorAll('.planche-image-modal-backdrop').forEach(el => el.remove());
 
@@ -5139,11 +5181,12 @@ const itemsHtml = layouts.map(L => {
       targetCaseId = this.selectedCaseId;
     }
 
-    // Si l'Album est vide : on bascule immédiatement vers l'onglet Album
-    // au lieu d'afficher une modale intermédiaire "vide". L'utilisateur
-    // importe ses images puis revient dans Planche re-cliquer sur le
-    // bouton d'insertion.
+    // Si l'Album est vide : on bascule vers l'onglet Album.
+    // On mémorise la case cible pour que, si l'utilisateur clique
+    // ensuite sur "Planche" depuis l'Album, l'image s'insère DANS
+    // cette case au lieu de créer une nouvelle case.
     if (!assets.length) {
+      this._pendingImageTargetCaseId = targetCaseId || null;
       const libTabBtn = document.querySelector('.tab-btn[data-space="bibliotheque"]');
       if (libTabBtn) libTabBtn.click();
       return;
@@ -10448,6 +10491,22 @@ _startGuideMove(e, orientation, idx) {
     }
     // Met à jour l'état visuel des boutons undo/redo (désactivés si vides).
     this._updateUndoRedoButtons();
+
+    // Pulse du tiroir "Outils de dessin" quand la page est vide.
+    this._updateDrawingToolsPulse(page);
+  },
+
+  // ----------------------------------------------------------
+  // Fait pulser le tiroir "Outils de dessin" quand la page
+  // est vide (aucune case, aucun texte libre). Attire l'œil
+  // vers l'action principale : commencer à dessiner.
+  // ----------------------------------------------------------
+  _updateDrawingToolsPulse(page) {
+    const drawer = this.container.querySelector('.planche-drawer[data-drawer-id="drawing-tools"]');
+    if (!drawer) return;
+    const isEmpty = !page ||
+      ((page.cases || []).length === 0 && (page.texts || []).length === 0);
+    drawer.classList.toggle('page-empty-pulse', isEmpty);
   },
 
   // ----------------------------------------------------------
