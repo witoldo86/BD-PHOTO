@@ -274,6 +274,10 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
   flex-shrink: 0;
   transform-origin: top left;
+  /* Centre la case verticalement et horizontalement. Si la case
+     devient plus grande que la zone, le margin: auto est ignoré
+     et le scroll reprend ses droits (pas de coupure en haut). */
+  margin: auto;
 }
 
 .comp-stage svg {
@@ -1859,6 +1863,10 @@
 .comp-stage-col {
   background: var(--bg-view);
   border-color: var(--deco-focus);
+  display: flex;
+  /* On retire align-items: flex-start pour laisser le margin: auto
+     de la scène gérer le centrage vertical. */
+  justify-content: center;
 }
 
 /* .comp-stage reste BLANC : c'est la page en cours d'édition. */
