@@ -15,7 +15,7 @@ import PlancheModule from './planche.js';
 import { buildFontOptionsHTML } from '../core/fonts.js';
 import {
   createTextBox, layoutOffscreen, findBodyD, resolveLayout, resolveStyle,
-  bubbleHtml, sanitizeRich, clampFrame, DEFAULT_FRAME
+  bubbleHtml, sanitizeRich, clampFrame, effectiveFrame, stripLocalFormatting
 } from './bubbleText.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -28,6 +28,7 @@ export const ENABLED = (() => {
 })();
 
 const rectD = (w, h) => `M0,0 L${w},0 L${w},${h} L0,${h} Z`;
+const warn = (what, e) => console.warn('[bulles] ' + what + ' — comportement d\'origine conservé :', e);
 
 // ------------------------------------------------------------
 // Rendu (Comp et Planche)
@@ -117,7 +118,13 @@ function injectCss() {
   .bt-lab{color:#64748b}
   .bt-grip{cursor:grab;user-select:none;color:#64748b;font-weight:600;padding:2px 4px}
   .bt-grip:active{cursor:grabbing}
-  .bt-toolbar.bt-collapsed .bt-body{display:none}`;
+  .bt-toolbar.bt-collapsed .bt-body{display:none}
+  .wf-zone{margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0}
+  .wf-zone-title{font-weight:600;font-size:12px;margin-bottom:4px}
+  .wf-zone .prop-row{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+  .wf-zone button{font:inherit;border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:2px 7px;cursor:pointer}
+  .wf-zone button[aria-pressed="true"]{background:#dbeafe;border-color:#3b82f6}
+  .wf-hint{font-size:11px;color:#b45309;margin:4px 0;min-height:0}`;
   document.head.appendChild(st);
 }
 
@@ -151,17 +158,18 @@ function toolbarHtml(style) {
     ${VALIGN_BTNS.map(([v, ic, t]) => `<button data-va="${v}" type="button" title="${t}" aria-pressed="false">${ic}</button>`).join('')}
     <span class="bt-sep"></span>
     <select data-c="mode" title="Zone du texte">
+      <option value="frame">Cadre libre</option>
       <option value="contour">Suivre le contour</option>
       <option value="rect">Rectangle</option>
-      <option value="frame">Cadre libre</option>
     </select>
   </div>
   <div class="bt-row">
     <label><span class="bt-lab">Marge</span> <input data-c="margin" type="range" min="0" max="40" step="1"></label>
-    <label><span class="bt-lab">Interligne</span> <input data-c="lh" type="range" min="0.9" max="2" step="0.05"></label>
+    <label><span class="bt-lab">Interligne</span> <input data-c="lh" type="range" min="0.8" max="2.5" step="0.05"></label>
   </div>
   <div class="bt-row">
     <label><input data-c="fit" type="checkbox"> Ajuster la taille à la validation</label>
+    <button data-c="clearfmt" type="button" title="Retire les tailles, couleurs, gras… appliqués à des mots : le style de base de la bulle reprend la main">Effacer la mise en forme locale</button>
   </div>
   </div>`;
 }
@@ -308,7 +316,7 @@ function startEdit(objId) {
     const L = resolved();
     frameEl.style.display = L.mode === 'frame' ? 'block' : 'none';
     if (L.mode !== 'frame') return;
-    const f = L.frame;
+    const f = effectiveFrame(L, obj.w, obj.h, d);
     Object.assign(frameEl.style, {
       left: f.x * obj.w + 'px', top: f.y * obj.h + 'px', width: f.w * obj.w + 'px', height: f.h * obj.h + 'px'
     });
@@ -328,7 +336,7 @@ function startEdit(objId) {
     ev.stopPropagation();
     const kind = hEl.dataset.h;
     const p0 = toLocal(ev);
-    const f0 = Object.assign({}, resolved().frame);
+    const f0 = Object.assign({}, effectiveFrame(resolved(), obj.w, obj.h, d));
     const move = (e) => {
       const p = toLocal(e);
       const dx = (p.x - p0.x) / obj.w, dy = (p.y - p0.y) / obj.h;
@@ -434,6 +442,10 @@ function startEdit(objId) {
       b.textContent = on ? '▸ Agrandir' : '▾ Réduire';
       placeToolbar();
     }
+    else if (b.dataset.c === 'clearfmt') {
+      box.text.innerHTML = stripLocalFormatting(box.text.innerHTML);
+      refresh();
+    }
     else if (b.dataset.c === 'done') commit();
     else if (b.dataset.c === 'cancel') cancel();
   });
@@ -452,7 +464,6 @@ function startEdit(objId) {
     else if (c === 'mode') {
       draft.layout.mode = e.target.value;
       delete draft.layout.margin;                          // marge par défaut du nouveau mode
-      if (e.target.value === 'frame' && !draft.layout.frame) draft.layout.frame = Object.assign({}, DEFAULT_FRAME);
       refresh();
     }
   });
@@ -477,9 +488,34 @@ function startEdit(objId) {
   });
   document.addEventListener('selectionchange', onSel);
 
+  // --- Panneau de droite de Comp : ses réglages restent utilisables pendant l'édition
+  //     (un clic dedans ne ferme plus l'éditeur ; l'aperçu suit les changements)
+  const panels = [comp.textPropsEl, comp.propsEl].filter(Boolean);
+  const inPanel = (t) => panels.some((el) => el.contains(t));
+  let baseStyle = JSON.stringify(resolveStyle(obj));
+  let baseLayout = JSON.stringify(obj.textLayout || {});
+  const syncFromObject = () => {
+    if (!session) return;
+    let changed = false;
+    const cur = resolveStyle(obj), old = JSON.parse(baseStyle);
+    Object.keys(cur).forEach((k) => { if (cur[k] !== old[k]) { draft.style[k] = cur[k]; changed = true; } });
+    baseStyle = JSON.stringify(cur);
+    const curLayout = JSON.stringify(obj.textLayout || {});
+    if (curLayout !== baseLayout) {
+      draft.layout = Object.assign({}, obj.textLayout || {});
+      baseLayout = curLayout;
+      changed = true;
+    }
+    if (changed) refresh();
+  };
+  const onPanelEvent = () => setTimeout(syncFromObject, 0);
+  const panelEvents = ['input', 'change', 'click'];
+  panels.forEach((el) => panelEvents.forEach((t) => el.addEventListener(t, onPanelEvent, true)));
+  const offPanel = () => panels.forEach((el) => panelEvents.forEach((t) => el.removeEventListener(t, onPanelEvent, true)));
+
   const onDocMouseDown = (ev) => {
     if (!session) return;
-    if (tb.contains(ev.target) || host.contains(ev.target)) return;
+    if (tb.contains(ev.target) || host.contains(ev.target) || inPanel(ev.target)) return;
     ev.stopPropagation();
     ev.preventDefault();
     commit();
@@ -493,13 +529,10 @@ function startEdit(objId) {
     const newHtml = sanitizeRich(box.text.innerHTML);
     const newPlain = box.text.textContent || '';
     const newLayout = Object.assign({}, draft.layout);
-    const newStyle = Object.assign({}, obj.textStyle || {}, {
-      align: draft.style.align, lineHeight: draft.style.lineHeight
-    });
+    const newStyle = Object.assign({}, obj.textStyle || {}, draft.style);
     const changed = newHtml !== sanitizeRich(obj.textHtml || '') ||
       JSON.stringify(newLayout) !== JSON.stringify(obj.textLayout || {}) ||
-      newStyle.align !== (obj.textStyle && obj.textStyle.align) ||
-      newStyle.lineHeight !== (obj.textStyle && obj.textStyle.lineHeight);
+      JSON.stringify(Object.assign({}, resolveStyle(obj), newStyle)) !== JSON.stringify(resolveStyle(obj));
     if (changed) {
       comp._pushHistory();
       comp.store.update(() => {
@@ -515,7 +548,7 @@ function startEdit(objId) {
   }
   function cancel() { endSession(false); }
 
-  session = { comp, host, tb, onSel, onDocMouseDown, onResize: placeToolbar, objId };
+  session = { comp, host, tb, onSel, onDocMouseDown, onResize: placeToolbar, offPanel, objId };
   refresh();
   placeToolbar();
   requestAnimationFrame(() => {
@@ -538,6 +571,7 @@ function endSession(silent) {
   document.removeEventListener('selectionchange', s.onSel);
   document.removeEventListener('mousedown', s.onDocMouseDown, true);
   window.removeEventListener('resize', s.onResize);
+  if (s.offPanel) s.offPanel();
   s.host.remove();
   s.tb.remove();
   const comp = s.comp;
@@ -572,10 +606,116 @@ function installEditor() {
   };
 }
 
+
+// ------------------------------------------------------------
+// Panneau de droite de Comp (tiroir « Outils texte » d'une bulle)
+// ------------------------------------------------------------
+function findBoxApi(comp, obj) {
+  const g = [...comp.svgEl.querySelectorAll('g')].find((n) => n.dataset && n.dataset.objectId === obj.id);
+  const root = g && g.querySelector('.bt-root');
+  return root ? root._bt : null;
+}
+
+function decoratePanel(comp) {
+  const el = comp.textPropsEl;
+  if (!el || !comp.selectedObjectId) return;
+  if (comp._multiSelectMode && comp._multiSelection && comp._multiSelection.size > 0) return;
+  const found = comp._findObject(comp.selectedObjectId);
+  if (!found || !found.obj || found.obj.type !== 'bubble') return;
+  if (!el.querySelector('#comp-bub-fontsize')) return;          // tiroir non rempli
+  injectCss();
+  const obj = found.obj;
+  const L = resolveLayout(obj);
+
+  const sec = document.createElement('div');
+  sec.className = 'wf-zone';
+  sec.innerHTML = `
+    <div class="wf-zone-title">Zone du texte</div>
+    <div class="prop-row"><label for="wf-mode">Mode</label>
+      <select id="wf-mode">
+        <option value="frame">Cadre libre</option>
+        <option value="contour">Suivre le contour</option>
+        <option value="rect">Rectangle</option>
+      </select></div>
+    <div class="prop-row"><label for="wf-margin">Marge</label>
+      <input id="wf-margin" type="range" min="0" max="40" step="1"><span id="wf-margin-val"></span> px</div>
+    <div class="prop-row"><label>Vertical</label>
+      ${VALIGN_BTNS.map(([v, ic, t]) => `<button type="button" data-va="${v}" title="${t}" aria-pressed="false">${ic}</button>`).join('')}</div>
+    <div class="prop-row"><label><input id="wf-fit" type="checkbox"> Ajuster la taille automatiquement</label></div>
+    <div id="wf-hint" class="wf-hint"></div>
+    <div class="prop-row"><button type="button" id="wf-clear" title="Retire les tailles, couleurs, gras… appliqués à des mots : le style de base de la bulle reprend la main">Effacer la mise en forme locale</button></div>`;
+  el.appendChild(sec);
+
+  const q = (s) => sec.querySelector(s);
+  q('#wf-mode').value = L.mode;
+  q('#wf-margin').value = L.margin;
+  q('#wf-margin-val').textContent = Math.round(L.margin);
+  q('#wf-fit').checked = L.fit;
+  sec.querySelectorAll('[data-va]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.va === L.vAlign)));
+
+  const ensure = () => (obj.textLayout = obj.textLayout || {});
+  const save = () => comp.store.update(() => {
+    const cc = comp.store.getCase(comp.currentCaseId);
+    if (cc) cc.modified = true;
+  });
+  const hint = () => {
+    const api = findBoxApi(comp, obj);
+    const h = q('#wf-hint');
+    if (!api || !h) return;
+    if (api.scale < 0.99) {
+      h.textContent = `Taille affichée : ${Math.round(api.baseSize * api.scale)} px, réduite pour tenir dans la zone (demandée : ${Math.round(api.baseSize)} px).`;
+    } else if (api.overflow) {
+      h.textContent = 'Le texte dépasse la zone : réduisez la taille, agrandissez la bulle ou activez l\'ajustement.';
+    } else h.textContent = '';
+  };
+  const hintSoon = () => requestAnimationFrame(() => requestAnimationFrame(hint));
+
+  // point d'annulation AVANT la modification (une seule fois par geste)
+  sec.addEventListener('mousedown', (e) => {
+    if (e.target.closest('select,input,button')) { try { comp._pushHistory(); } catch (err) {} }
+  });
+  q('#wf-mode').addEventListener('change', (e) => {
+    ensure().mode = e.target.value;
+    delete obj.textLayout.margin;                               // marge par défaut du nouveau mode
+    save();
+  });
+  q('#wf-margin').addEventListener('input', (e) => {
+    ensure().margin = +e.target.value;
+    q('#wf-margin-val').textContent = e.target.value;
+    const api = findBoxApi(comp, obj);                          // aperçu en direct
+    if (api) { api.update({ layout: resolveLayout(obj) }); hint(); }
+  });
+  q('#wf-margin').addEventListener('change', save);
+  sec.querySelectorAll('[data-va]').forEach((b) => b.addEventListener('click', () => { ensure().vAlign = b.dataset.va; save(); }));
+  q('#wf-fit').addEventListener('change', (e) => { ensure().fit = e.target.checked; save(); });
+  q('#wf-clear').addEventListener('click', () => {
+    obj.textHtml = stripLocalFormatting(bubbleHtml(obj));
+    save();
+  });
+
+  // la taille réellement affichée peut différer de celle du curseur (ajustement automatique)
+  el._wfHintSoon = hintSoon;
+  if (!el._wfBound) {
+    el._wfBound = true;
+    ['input', 'change'].forEach((t) => el.addEventListener(t, () => { if (el._wfHintSoon) el._wfHintSoon(); }));
+  }
+  hintSoon();
+}
+
+function installPanel() {
+  const orig = CompModule._renderProps;
+  CompModule._renderProps = function () {
+    const r = orig.apply(this, arguments);
+    try { decoratePanel(this); } catch (e) { warn('panneau', e); }
+    return r;
+  };
+}
+
 // ------------------------------------------------------------
 if (ENABLED) {
   installRendering();
   installEditor();
+  installPanel();
   console.info('[bulles] texte de bulle : mise en forme au contour activée');
 } else {
   console.info('[bulles] mode d\'origine (désactivé par ?bullesV1 ou bulles:v1)');

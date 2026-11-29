@@ -2,9 +2,10 @@
 // bubbleText.js — Texte de bulle qui épouse le contour de la forme
 //
 // Trois modes (obj.textLayout.mode) :
-//   'contour' : le texte suit la forme de la bulle (par défaut)
+//   'frame'   : cadre libre réglable (par défaut) ; sans cadre enregistré, le plus grand
+//               rectangle centré contenu dans la bulle est calculé automatiquement
+//   'contour' : le texte suit la forme de la bulle
 //   'rect'    : zone rectangulaire avec marge (comportement historique)
-//   'frame'   : cadre libre réglable (obj.textLayout.frame, en fractions 0..1)
 //
 // Données facultatives ajoutées à une bulle (rétrocompatibles) :
 //   obj.textLayout = { mode, margin, vAlign, fit, frame }
@@ -13,7 +14,7 @@
 // Ce module ne dépend d'aucun autre module de l'application.
 // ============================================================
 
-export const MODES = ['contour', 'rect', 'frame'];
+export const MODES = ['frame', 'contour', 'rect'];
 export const FIT_MIN_SCALE = 0.3;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -83,9 +84,9 @@ export const DEFAULT_FRAME = Object.freeze({ x: 0.12, y: 0.18, w: 0.76, h: 0.64 
 
 export function resolveLayout(obj) {
   const raw = obj.textLayout || {};
-  const mode = MODES.includes(raw.mode) ? raw.mode : 'contour';
+  const mode = MODES.includes(raw.mode) ? raw.mode : 'frame';
   const minSide = Math.max(10, Math.min(obj.w, obj.h));
-  const dflt = mode === 'rect' ? Math.round(minSide * 0.18) : (mode === 'frame' ? 4 : 10);
+  const dflt = mode === 'rect' ? Math.round(minSide * 0.18) : (mode === 'frame' ? 6 : 10);
   const margin = clamp(Number.isFinite(raw.margin) ? raw.margin : dflt, 0, Math.max(0, minSide / 2 - 6));
   const vAlign = ['top', 'middle', 'bottom'].includes(raw.vAlign) ? raw.vAlign : 'middle';
   const f = raw.frame;
@@ -93,7 +94,7 @@ export function resolveLayout(obj) {
   return {
     mode, margin, vAlign,
     fit: raw.fit !== false,
-    frame: clampFrame(okFrame ? f : DEFAULT_FRAME)
+    frame: okFrame ? clampFrame(f) : null          // null : cadre calculé automatiquement
   };
 }
 
@@ -175,6 +176,35 @@ export function computeSpans(poly, w, h, margin, minWidth, stepY = 2) {
   return { ys, L, R };
 }
 
+/** Plus grand rectangle centré contenu dans le contour, en fractions de la bulle. */
+export function inscribedFrame(poly, w, h, margin = 0) {
+  if (!poly.length) return { ...DEFAULT_FRAME };
+  const { ys, L, R } = computeSpans(poly, w, h, 0, 0, 2);
+  const cx = w / 2, cy = h / 2;
+  const half = (y) => {
+    const i = Math.max(0, Math.min(ys.length - 1, Math.round(y / 2)));
+    return Math.min(cx - L[i], R[i] - cx);
+  };
+  let a = half(cy), best = null;
+  for (let b = 2; b <= h / 2; b += 2) {
+    a = Math.min(a, half(cy - b), half(cy + b));
+    if (a <= 2) break;
+    if (!best || a * b > best.a * best.b) best = { a, b };
+  }
+  if (!best) return { ...DEFAULT_FRAME };
+  const m = Math.max(0, Math.min(margin, best.a - 6, best.b - 6));
+  return clampFrame({
+    x: (cx - best.a + m) / w, y: (cy - best.b + m) / h,
+    w: (2 * best.a - 2 * m) / w, h: (2 * best.b - 2 * m) / h
+  });
+}
+
+/** Cadre réellement utilisé : celui de la bulle, sinon le cadre automatique. */
+export function effectiveFrame(layout, w, h, d) {
+  if (layout.frame) return layout.frame;
+  return inscribedFrame(samplePath(d || `M0,0 L${w},0 L${w},${h} L0,${h} Z`), w, h, layout.margin);
+}
+
 /** Largeur (px) du mot le plus long, à la police donnée. */
 function longestWord(text, style, size, probe) {
   const words = String(text || '').split(/\s+/).filter(Boolean);
@@ -249,15 +279,18 @@ export function createTextBox(o) {
 
   function applyStyle() {
     const s = api.style;
-    text.style.fontFamily = s.fontFamily + ', sans-serif';
-    text.style.fontSize = s.fontSize + 'px';
-    text.style.color = s.color;
-    text.style.fontWeight = s.bold ? '700' : '400';
-    text.style.fontStyle = s.italic ? 'italic' : 'normal';
-    text.style.textDecoration = s.underline ? 'underline' : 'none';
-    text.style.textAlign = s.align;
-    text.style.lineHeight = String(s.lineHeight);
-    text.style.letterSpacing = s.letterSpacing + 'px';
+    // Style de base porté par le CONTENEUR : le bloc de texte en hérite. Le panneau de droite
+    // de Comp modifie ce conteneur pour l'aperçu en direct des curseurs.
+    root.style.fontFamily = s.fontFamily + ', sans-serif';
+    root.style.fontSize = s.fontSize + 'px';
+    root.style.color = s.color;
+    root.style.fontWeight = s.bold ? '700' : '400';
+    root.style.fontStyle = s.italic ? 'italic' : 'normal';
+    root.style.textDecoration = s.underline ? 'underline' : 'none';
+    root.style.textAlign = s.align;
+    root.style.lineHeight = String(s.lineHeight);
+    root.style.letterSpacing = s.letterSpacing + 'px';
+    text.style.textDecoration = 'inherit';     // le cadre libre est positionné de façon absolue
     text.style.whiteSpace = 'pre-wrap';
     text.style.overflowWrap = 'normal';        // une ligne descend plutôt que de couper un mot
     text.style.wordBreak = 'normal';
@@ -284,7 +317,7 @@ export function createTextBox(o) {
   function applyRegion() {
     const L = api.layout;
     if (L.mode === 'frame') {
-      const f = L.frame;
+      const f = api.frame = effectiveFrame(L, api.w, api.h, api.d);
       text.style.position = 'absolute';
       text.style.left = (f.x * api.w) + 'px';
       text.style.width = (f.w * api.w) + 'px';
@@ -308,23 +341,24 @@ export function createTextBox(o) {
   function relayout() {
     const L = api.layout;
     restoreSizes(text);
-    text.style.fontSize = api.style.fontSize + 'px';
+    text.style.fontSize = '';                                  // hérite du conteneur
+    const base = parseFloat(root.style.fontSize) || api.style.fontSize;
     let scale = 1;
     text.style.paddingTop = region.top + 'px';
 
     // 1) réduction automatique pour que le texte tienne
     if (L.fit && !api.editable && measure() > region.availH + 0.5) {
       let lo = FIT_MIN_SCALE, hi = 1;
-      applyScale(text, api.style.fontSize, lo);
+      applyScale(text, base, lo);
       if (measure() <= region.availH + 0.5) {
         for (let i = 0; i < 7; i++) {
           const mid = (lo + hi) / 2;
-          applyScale(text, api.style.fontSize, mid);
+          applyScale(text, base, mid);
           if (measure() <= region.availH + 0.5) lo = mid; else hi = mid;
         }
       }
       scale = lo;
-      applyScale(text, api.style.fontSize, scale);
+      applyScale(text, base, scale);
     }
 
     // 2) alignement vertical (la coupe des lignes dépend de la hauteur : 3 passes)
@@ -337,6 +371,7 @@ export function createTextBox(o) {
       text.style.paddingTop = (region.top + Math.max(0, off)) + 'px';
     }
     api.scale = scale;
+    api.baseSize = base;
     api.overflow = measure() > region.availH + 0.5;
     return api;
   }
@@ -348,10 +383,25 @@ export function createTextBox(o) {
     applyStyle();
     applyRegion();
     floatsFor(api.layout.mode);
-    return relayout();
+    const res = relayout();
+    lastSig = root.style.cssText;
+    return res;
   }
 
+  // Le panneau de droite de Comp règle le style en modifiant directement le conteneur :
+  // on refait la mise en page (réduction, centrage) au fil des changements.
+  let lastSig = '';
+  let raf = 0;
+  const mo = new MutationObserver(() => {
+    if (root.style.cssText === lastSig) return;       // nos propres écritures
+    lastSig = root.style.cssText;
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (root.isConnected) api.relayout(); });
+  });
+  mo.observe(root, { attributes: true, attributeFilter: ['style'] });
+
   Object.assign(api, { root, text, update, relayout });
+  root._bt = api;                                     // accès pour le panneau (taille réellement affichée)
   update();
   return api;
 }
@@ -375,4 +425,24 @@ export function findBodyD(g) {
   const paths = [...g.children].filter((n) => n.tagName && n.tagName.toLowerCase() === 'path');
   const fill = paths.find((p) => p.getAttribute('stroke') === 'none') || paths[0];
   return fill ? fill.getAttribute('d') : null;
+}
+
+/** Retire les styles locaux (tailles, couleurs, gras…) : seul le style de base de la bulle reste. */
+export function stripLocalFormatting(html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = sanitizeRich(html);
+  const unwrap = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'FONT']);
+  const walk = (node) => {
+    for (const c of [...node.childNodes]) {
+      if (c.nodeType !== 1) continue;
+      walk(c);
+      if (unwrap.has(c.tagName)) { c.replaceWith(...c.childNodes); continue; }
+      c.removeAttribute('style');
+      if (c.tagName === 'SPAN') c.replaceWith(...c.childNodes);
+    }
+  };
+  walk(tpl.content);
+  const box = document.createElement('div');
+  box.appendChild(tpl.content);
+  return box.innerHTML;
 }

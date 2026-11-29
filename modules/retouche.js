@@ -232,6 +232,22 @@ const RetoucheModule = {
       this._updateImageZoom();
     });
     this._resizeObserver.observe(this.stageEl);
+    
+     // Re-render le guide quand on scrolle (utile si l'image bouge
+    // mais que le guide reste accroché au contenu scrollable de
+    // manière différente).
+    if (this.stageEl) {
+      this.stageEl.addEventListener('scroll', () => {
+        if (this._activeGuide && this._guideOverlay && this._guideScrollRaf == null) {
+          this._guideScrollRaf = requestAnimationFrame(() => {
+            this._guideScrollRaf = null;
+            if (this._activeGuide && this._guideOverlay) {
+              this._renderGuideOverlay(this._activeGuide);
+            }
+          });
+        }
+      }, { passive: true });
+    }
 
     // Drag pour déplacer la vue en mode main.
     // On utilise `mousedown` sur le stage (capture pour prendre
@@ -577,9 +593,10 @@ const RetoucheModule = {
     setTimeout(() => {
       if (!this._activeTab || this._activeTab.id !== tab.id) return;
       if (!this.videoEl.naturalWidth) return;
-      // Stage réellement prêt (pas pendant l'animation) ?
+
+      // Stage pas encore prêt (transition d'espace en cours) :
+      // on retente une fois 300 ms plus tard.
       if (this.stageEl.clientWidth === 0) {
-        // Deuxième chance à 800 ms si toujours pas prêt.
         setTimeout(() => {
           if (!this._activeTab || this._activeTab.id !== tab.id) return;
           if (this.stageEl.clientWidth === 0) return;
@@ -590,9 +607,11 @@ const RetoucheModule = {
         }, 300);
         return;
       }
-      // Stage prêt. Force le fit même si le zoom semble déjà bon
-      // (car un fit antérieur pendant l'animation a pu appliquer
-      // une valeur erronée).
+
+      // Stage prêt : on force le fit, mais UNIQUEMENT si
+      // l'utilisateur n'a pas zoomé manuellement entre-temps.
+      // Sans cette vérification, un zoom manuel rapide serait
+      // écrasé 500 ms après le chargement.
       if (this._activeTab._zoomMode === 'fit') {
         this._minZoom = this._computeMinZoom();
         this.setZoom(this._minZoom);
@@ -937,6 +956,13 @@ const RetoucheModule = {
     });
     if (existing) {
       if (pendingGuide) existing._activeGuide = pendingGuide;
+      // On force le fit à chaque ouverture externe (depuis Comp,
+      // Planche, ou Album). Sans ça, l'onglet existant garde son
+      // ancien zoom mémorisé (par exemple 200% si l'utilisateur
+      // avait zoomé précédemment), et l'image apparaît à la même
+      // échelle perçue que dans Comp.
+      existing._zoomMode = 'fit';
+      existing._zoom = null;
       this._activateTab(existing.id);
       return;
     }
@@ -1066,11 +1092,16 @@ const RetoucheModule = {
     this._applyZoomDimensions();
 
     // Si un crop est en cours, on notifie l'overlay pour qu'il
-    // re-scale ses points. Sans ça, les points restent à leur
-    // position en pixels de l'échelle d'origine et ne suivent
-    // pas le zoom.
+    // re-scale ses points.
     if (typeof this._cropRefresh === 'function') {
       this._cropRefresh();
+    }
+
+    // Si un guide est affiché, on le recalcule pour qu'il suive
+    // le zoom. Sans ça, le guide reste figé à sa position
+    // d'origine, et se décale dès qu'on zoome ou qu'on scrolle.
+    if (this._activeGuide && this._guideOverlay) {
+      this._renderGuideOverlay(this._activeGuide);
     }
 
     // Mémorise le zoom courant dans l'onglet actif.
@@ -1118,6 +1149,17 @@ const RetoucheModule = {
       const slider = this.container.querySelector('.retouche-zoom-slider');
       if (slider) {
         slider.dataset.min = Math.round(this._minZoom * 100);
+      }
+
+      // Re-render le guide après le fit : c'est souvent à ce
+      // moment que la taille de l'image change, donc le guide
+      // doit se re-calibrer pour suivre.
+      if (this._activeGuide && this._guideOverlay) {
+        requestAnimationFrame(() => {
+          if (this._activeGuide && this._guideOverlay) {
+            this._renderGuideOverlay(this._activeGuide);
+          }
+        });
       }
       return;
     }
@@ -4763,24 +4805,49 @@ const RetoucheModule = {
 
     const nW = this.videoEl.naturalWidth;
     const nH = this.videoEl.naturalHeight;
-    if (!nW || !nH) return;
 
-    const imgRect = this.videoEl.getBoundingClientRect();
-    const stageRect = this.stageEl.getBoundingClientRect();
-    if (imgRect.width <= 0 || imgRect.height <= 0) {
+    // Retry robuste : on attend que l'image soit chargée ET que
+    // le stage ait une taille. Jusqu'à ~2 secondes (20 tentatives
+    // à 100 ms). Évite les abandons silencieux quand on arrive
+    // juste sur Retouche et que l'image n'est pas encore prête.
+    if (!nW || !nH) {
       if (!this._guideRetryPending) {
         this._guideRetryPending = true;
+        this._guideRetryCount = 0;
         setTimeout(() => {
           this._guideRetryPending = false;
           this._renderGuideOverlay(g);
           this._updateGuideToggleButton();
-        }, 80);
+        }, 100);
       }
       return;
     }
 
-    const imgLeft = imgRect.left - stageRect.left;
-    const imgTop  = imgRect.top  - stageRect.top;
+    const imgRect = this.videoEl.getBoundingClientRect();
+    const stageRect = this.stageEl.getBoundingClientRect();
+    if (imgRect.width <= 0 || imgRect.height <= 0) {
+      if (!this._guideRetryPending && (this._guideRetryCount || 0) < 20) {
+        this._guideRetryPending = true;
+        this._guideRetryCount = (this._guideRetryCount || 0) + 1;
+        setTimeout(() => {
+          this._guideRetryPending = false;
+          this._renderGuideOverlay(g);
+          this._updateGuideToggleButton();
+        }, 100);
+      }
+      return;
+    }
+    this._guideRetryCount = 0;  // succès : on remet le compteur à zéro
+
+    // Le scroll du stage : l'overlay est ancré au CONTENU scrollable
+    // (pas au viewport). Il faut donc l'inclure dans les positions,
+    // sinon dès qu'on scrolle ou qu'on zoome (ce qui introduit du
+    // scroll), le guide est décalé de la valeur du scroll.
+    const scrollLeft = this.stageEl.scrollLeft;
+    const scrollTop  = this.stageEl.scrollTop;
+
+    const imgLeft = imgRect.left - stageRect.left + scrollLeft;
+    const imgTop  = imgRect.top  - stageRect.top  + scrollTop;
     const imgW    = imgRect.width;
     const imgH    = imgRect.height;
 

@@ -116,6 +116,20 @@ const CompModule = {
     window.addEventListener('resize', () => {
       requestAnimationFrame(() => this._updateCompViewportWidth());
     });
+    // Observer les changements de taille du stage-col pour
+    // recalculer les marges de centrage du wrapper. Se déclenche
+    // au resize de la fenêtre ET à l'ouverture/fermeture d'un
+    // tiroir (les colonnes latérales changent de largeur, donc
+    // la largeur du stage-col change aussi).
+    if (this.stageColEl && typeof ResizeObserver !== 'undefined') {
+      this._colResizeObserver = new ResizeObserver(() => {
+        if (this.currentCaseId) {
+          const c = this.store.getCase(this.currentCaseId);
+          if (c) this._updateWrapperSize(c);
+        }
+      });
+      this._colResizeObserver.observe(this.stageColEl);
+    }
     // Écoute la demande d'insertion d'image (venant de l'Album,
     // quand on était passé par Comp avec un Album vide).
     this.eventBus.on('comp:insert-image-request', ({ caseId, assetId }) => {
@@ -171,6 +185,16 @@ const CompModule = {
         this._multiTraceMode = !this._multiTraceMode;
         const btn = this.container.querySelector('.comp-multi-trace-btn');
         if (btn) btn.classList.toggle('active', this._multiTraceMode);
+        return;
+      }
+
+      // Touche H : toggle de l'outil main (navigation dans la case zoomée).
+      if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target;
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
+        if (target.isContentEditable) return;
+        e.preventDefault();
+        this._togglePanMode();
         return;
       }
 
@@ -282,6 +306,14 @@ const CompModule = {
             <button data-comp-zoom="fit" title="Ajuster à la fenêtre" class="comp-zoom-fit">
               <span class="comp-zoom-fit-icon">⤢</span>
               <span class="comp-zoom-fit-label">Ajuster</span>
+            </button>
+            <button class="comp-pan-btn" data-action="toggle-pan" title="Outil main (H) : naviguer dans la case zoomée">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+                <path d="M18 11V6a2 2 0 0 0-4 0v5"/>
+                <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+                <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+              </svg>
             </button>
             <button class="comp-context-btn" data-action="toggle-context" title="Voir le contexte (autres cases)">👁</button>
             <button class="comp-export-case-btn" data-action="export-case" title="Enregistrer cette case comme image dans l'Album">
@@ -416,7 +448,9 @@ const CompModule = {
           </div>
 
           <div class="comp-stage-col">
-            <div class="comp-stage"></div>
+            <div class="comp-stage-wrapper">
+              <div class="comp-stage"></div>
+            </div>
           </div>
 
           <div class="comp-right-wrapper" data-side="right">
@@ -473,8 +507,64 @@ const CompModule = {
       </div>
     `;
 
+    this.stageWrapperEl = this.container.querySelector('.comp-stage-wrapper');
     this.stageEl = this.container.querySelector('.comp-stage');
+    this.stageColEl = this.container.querySelector('.comp-stage-col');
     this.layersListEl = this.container.querySelector('.comp-layers-list');
+
+    // --- Outil main : drag sur le stage-col pour naviguer ---
+    if (this.stageColEl) {
+      this.stageColEl.addEventListener('mousedown', (e) => {
+        if (!this._panMode) return;
+        if (e.button !== 0) return;
+        e.preventDefault();
+        this._startPanDrag(e);
+      });
+    }
+
+    // --- Bouton toggle "Main" ---
+    const panBtn = this.container.querySelector('[data-action="toggle-pan"]');
+    if (panBtn) {
+      panBtn.addEventListener('click', () => this._togglePanMode());
+    }
+
+    // --- Désactivation automatique du pan ---
+    // Dès qu'on clique sur un bouton d'outil (colonne gauche ou droite),
+    // on sort du mode main. Ça évite d'être bloqué en mode navigation
+    // alors qu'on veut dessiner, ajouter un calque, changer de tiroir…
+    this.container.addEventListener('click', (e) => {
+      if (!this._panMode) return;
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      // Le bouton main lui-même est géré par son propre listener
+      if (btn.dataset.action === 'toggle-pan') return;
+      // On ignore la topbar (zoom, contexte, undo/redo…) : ce sont
+      // des actions ponctuelles, pas des changements d'outil.
+      if (btn.closest('.comp-topbar')) return;
+      // Tout bouton des colonnes outils/panneaux désactive le pan.
+      if (btn.closest('.comp-tools-col') || btn.closest('.comp-right-col')) {
+        this._togglePanMode();
+      }
+    });
+
+    // --- Désactivation automatique du pan ---
+    // Dès qu'on clique sur un bouton d'outil (colonne gauche ou droite),
+    // on sort du mode main. Ça évite d'être bloqué en mode navigation
+    // alors qu'on veut dessiner, ajouter un calque, changer de tiroir…
+    this.container.addEventListener('click', (e) => {
+      if (!this._panMode) return;
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      // Le bouton main lui-même est géré par son propre listener
+      if (btn.dataset.action === 'toggle-pan') return;
+      // On ignore la topbar (zoom, contexte, undo/redo…) : ce sont
+      // des actions ponctuelles, pas des changements d'outil.
+      if (btn.closest('.comp-topbar')) return;
+      // Tout bouton des colonnes outils/panneaux désactive le pan.
+      if (btn.closest('.comp-tools-col') || btn.closest('.comp-right-col')) {
+        this._togglePanMode();
+      }
+    });
     this.infoEl = null;
     this.propsEl = this.container.querySelector('[data-drawer="props"] .comp-props-content');
     this.textPropsEl = this.container.querySelector('[data-drawer="text-tools"] .comp-props-content');
@@ -721,6 +811,72 @@ const CompModule = {
       root.style.setProperty('--comp-col3', vpW + 'px');
     }
   },
+  
+  // ----------------------------------------------------------
+  // Active / désactive l'outil main (pan).
+  // On utilise un overlay transparent (position: absolute,
+  // inset: 0, z-index: 9999) qui recouvre TOUT le conteneur en
+  // mode pan. C'est plus fiable que pointer-events: none sur
+  // les SVG : l'overlay capte tous les mousedown, quelle que
+  // soit la cible réelle.
+  // ----------------------------------------------------------
+  _togglePanMode() {
+    this._panMode = !this._panMode;
+    const btn = this.container.querySelector('[data-action="toggle-pan"]');
+    if (btn) btn.classList.toggle('active', this._panMode);
+
+    // Retire un éventuel overlay existant.
+    if (this._panOverlay) {
+      this._panOverlay.remove();
+      this._panOverlay = null;
+    }
+
+    if (this._panMode && this.stageColEl) {
+      // Crée l'overlay.
+      const ov = document.createElement('div');
+      ov.className = 'comp-pan-overlay';
+      this.stageColEl.appendChild(ov);
+      this._panOverlay = ov;
+
+      // Listener de drag sur l'overlay.
+      ov.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        this._startPanDrag(e);
+      });
+
+      // Si on active le pan, on repasse en mode sélection pour
+      // éviter qu'un tracé ne se déclenche pendant un clic de
+      // navigation.
+      if (this.drawTool !== 'select') this._activateSelectTool();
+    }
+  },
+
+  _startPanDrag(e) {
+    if (!this.stageColEl) return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startScrollLeft = this.stageColEl.scrollLeft;
+    const startScrollTop  = this.stageColEl.scrollTop;
+
+    if (this._panOverlay) this._panOverlay.classList.add('pan-active');
+
+    const onMove = (ev) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      this.stageColEl.scrollLeft = startScrollLeft - dx;
+      this.stageColEl.scrollTop  = startScrollTop  - dy;
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      if (this._panOverlay) this._panOverlay.classList.remove('pan-active');
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  },
+  
   // ----------------------------------------------------------
   // Renvoie les coordonnées CLIENT (relatives au viewport du
   // navigateur) du centre de l'objet sélectionné, ou null si
@@ -812,11 +968,21 @@ const CompModule = {
 
     if (availW <= 0 || availH <= 0) return;
 
-            const zoomFit = Math.min(availW / c.w, availH / c.h) * 0.96;
+    // On inclut le PAD (débordement gris autour de la case) dans
+    // le calcul du zoom. Sans ça, le wrapper (case + 2*PAD) déborde
+    // largement du stage, ce qui crée des scrollbars et empêche le
+    // centrage. Ici, l'ensemble (case + débordement) tient
+    // entièrement dans le stage, donc les marges du wrapper font
+    // leur travail de centrage sans scroll parasite.
+    const svgPad = this._svgPad || 200;
+    const totalW = c.w + 2 * svgPad;
+    const totalH = c.h + 2 * svgPad;
+    const zoomFit = Math.min(availW / totalW, availH / totalH) * 0.96;
 
     this.setZoom(zoomFit);
 
-    // Remet le scroll de la zone centrale en haut à gauche
+    // Scroll à 0 : le wrapper tient maintenant dans le stage, donc
+    // les marges positives le centrent. Pas de scroll nécessaire.
     stageCol.scrollLeft = 0;
     stageCol.scrollTop = 0;
 
@@ -838,6 +1004,38 @@ const CompModule = {
     this.render(this.store.getState());
   },
 
+  // ----------------------------------------------------------
+  // Met à jour la taille du wrapper et la position du stage
+  // pour que le wrapper englobe la case ET son débordement
+  // (le PAD du SVG, 200 px de chaque côté dans le repère page).
+  // Le stage est positionné à PAD × zoom du bord haut-gauche
+  // du wrapper, ce qui fait tomber les débordements gauche et
+  // haut pile sur les bords du wrapper.
+  // ----------------------------------------------------------
+  _updateWrapperSize(c) {
+    if (!c || !this.stageWrapperEl || !this.stageEl) return;
+    const pad = this._svgPad || 200;
+    const w = (c.w + 2 * pad) * this.zoom;
+    const h = (c.h + 2 * pad) * this.zoom;
+    this.stageWrapperEl.style.width  = w + 'px';
+    this.stageWrapperEl.style.height = h + 'px';
+    this.stageEl.style.left = (pad * this.zoom) + 'px';
+    this.stageEl.style.top  = (pad * this.zoom) + 'px';
+
+    // Centrage manuel : (avail - taille) / 2 si ça tient,
+    // sinon 0 pour que le scroll puisse atteindre les 4 bords.
+    // Sans ça, margin: auto en flex crée un centrage "négatif"
+    // qui rend le bord gauche inaccessible en scroll.
+    if (this.stageColEl) {
+      const style = getComputedStyle(this.stageColEl);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const availW = this.stageColEl.clientWidth - padX;
+      const availH = this.stageColEl.clientHeight - padY;
+      this.stageWrapperEl.style.marginLeft = Math.max(0, (availW - w) / 2) + 'px';
+      this.stageWrapperEl.style.marginTop  = Math.max(0, (availH - h) / 2) + 'px';
+    }
+  },
 
   setZoom(z) {
     this.zoom = Math.min(4, Math.max(0.1, z));
@@ -853,12 +1051,10 @@ const CompModule = {
     }
     this.stageEl.style.transformOrigin = 'top left';
 
-    // Ajustement du conteneur pour éviter que le scroll devienne incohérent
+    // Le wrapper prend la taille visuelle (case + débordement PAD),
+    // et le stage est repositionné à PAD × zoom. Voir _updateWrapperSize.
     const c = this.currentCaseId ? this.store.getCase(this.currentCaseId) : null;
-    if (c) {
-      this.stageEl.style.marginRight = (this.zoom - 1) * c.w + 'px';
-      this.stageEl.style.marginBottom = (this.zoom - 1) * c.h + 'px';
-    }
+    if (c) this._updateWrapperSize(c);
 
     // Mise à jour du label
     const label = this.container.querySelector('.comp-zoom-label');
@@ -1889,6 +2085,10 @@ const CompModule = {
      _renderStage(c) {
     this.stageEl.style.width  = c.w + 'px';
     this.stageEl.style.height = c.h + 'px';
+
+    // Met à jour la taille du wrapper et la position du stage
+    // (case + débordement PAD, à l'échelle du zoom courant).
+    this._updateWrapperSize(c);
 
     // Outils toujours actifs (plus de distinction de type de calque)
     const toolsCol = this.container.querySelector('.comp-tools-col');

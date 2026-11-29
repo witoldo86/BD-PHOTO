@@ -269,15 +269,28 @@
 }
 
 .comp-stage {
-  position: relative;
+  position: absolute;
+  left: 0;   /* Sera écrasé par le JS : PAD × zoom */
+  top: 0;    /* Sera écrasé par le JS : PAD × zoom */
   background: #ffffff;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-  flex-shrink: 0;
   transform-origin: top left;
-  /* Centre la case verticalement et horizontalement. Si la case
-     devient plus grande que la zone, le margin: auto est ignoré
-     et le scroll reprend ses droits (pas de coupure en haut). */
-  margin: auto;
+  /* Pas de margin ici : c'est le wrapper qui gère le centrage. */
+}
+
+/* ============================================================
+   Wrapper de centrage autour de la scène (Comp)
+   Le wrapper a la taille VISUELLE (c.w × zoom). Il porte le
+   margin: auto pour centrer dans le conteneur scrollable.
+   La scène garde sa taille layout (c.w) et porte le transform
+   scale. Résultat : centrage parfait à tous les zooms, et la
+   case ne bouge plus quand le conteneur change de largeur.
+   ============================================================ */
+.comp-stage-wrapper {
+  position: relative;
+  /* Les marges sont calculées en JS (_updateWrapperSize) :
+     0 quand ça déborde (pour que le scroll atteigne les bords),
+     (avail - taille) / 2 quand ça tient (pour centrer). */
 }
 
 .comp-stage svg {
@@ -1861,12 +1874,19 @@
 
 /* --- Viewport central (stage) --- */
 .comp-stage-col {
+  /* position: relative indispensable pour que l'overlay (mode
+     main) se cale sur le stage-col et non sur un ancêtre. */
+  position: relative;
   background: var(--bg-view);
   border-color: var(--deco-focus);
-  display: flex;
-  /* On retire align-items: flex-start pour laisser le margin: auto
-     de la scène gérer le centrage vertical. */
-  justify-content: center;
+  border-radius: 8px;
+  overflow: auto;
+  /* display: block : on retire flex pour éviter le centrage
+     négatif de margin: auto. Les marges du wrapper sont
+     calculées en JS (voir _updateWrapperSize). */
+  display: block;
+  padding: 20px;
+  scrollbar-gutter: stable;
 }
 
 /* .comp-stage reste BLANC : c'est la page en cours d'édition. */
@@ -2734,4 +2754,44 @@
 .comp-action-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Évite que l'ouverture/fermeture d'un tiroir ne fasse "sauter"
+   la case : la place de la scrollbar est toujours réservée
+   (déjà fait via scrollbar-gutter sur .comp-stage-col, mais on
+   renforce ici pour les conteneurs susceptibles de scroller). */
+.comp-body {
+  scrollbar-gutter: stable;
+}
+
+/* ============================================================
+   Outil main (pan) dans Comp — overlay
+   ============================================================ */
+
+/* L'overlay recouvre tout le stage-col. Il est la seule cible
+   des événements souris en mode pan. */
+.comp-pan-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  cursor: grab;
+  background: transparent;
+}
+
+.comp-pan-overlay.pan-active {
+  cursor: grabbing;
+}
+
+/* Empêche la sélection de texte pendant le drag. */
+.comp-pan-overlay,
+.comp-pan-overlay * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Bouton actif : teinte accent (bleu ardoise dans Comp). */
+.comp-topbar .comp-pan-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-end);
 }
